@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>RAIL — AIRL Classifier</title>
+  <style>
+    :root {
+      --bg: #f3f0e8;
+      --ink: #1a1f1c;
+      --muted: #5a635c;
+      --accent: #0d5c4d;
+      --line: #c9c4b8;
+      --card: #fffcf5;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "IBM Plex Sans", "Segoe UI", sans-serif;
+      background:
+        radial-gradient(ellipse at 10% 0%, #dfece6 0%, transparent 50%),
+        radial-gradient(ellipse at 90% 10%, #e8e0d0 0%, transparent 45%),
+        var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+    }
+    main {
+      max-width: 44rem;
+      margin: 0 auto;
+      padding: 2.5rem 1.25rem 4rem;
+    }
+    h1 {
+      font-family: "IBM Plex Serif", Georgia, serif;
+      font-weight: 600;
+      font-size: 2rem;
+      letter-spacing: -0.02em;
+      margin: 0 0 0.35rem;
+      color: var(--accent);
+    }
+    .lede {
+      color: var(--muted);
+      margin: 0 0 1.75rem;
+      line-height: 1.45;
+    }
+    label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 0.4rem;
+    }
+    textarea {
+      width: 100%;
+      min-height: 14rem;
+      padding: 0.85rem 1rem;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: var(--card);
+      font: inherit;
+      line-height: 1.45;
+      resize: vertical;
+    }
+    textarea:focus {
+      outline: 2px solid var(--accent);
+      outline-offset: 1px;
+    }
+    details {
+      margin: 1rem 0 1.25rem;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-top: 0.75rem;
+    }
+    .row label { font-weight: 500; }
+    input[type="number"], select {
+      padding: 0.35rem 0.5rem;
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      background: var(--card);
+      font: inherit;
+    }
+    button[type="submit"] {
+      appearance: none;
+      border: none;
+      background: var(--accent);
+      color: #f7fff9;
+      font: inherit;
+      font-weight: 600;
+      padding: 0.7rem 1.35rem;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    button[type="submit"]:hover { filter: brightness(1.08); }
+    .hint {
+      margin-top: 1.5rem;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    .hint code { font-size: 0.85em; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>RAIL</h1>
+    <p class="lede">
+      Paste a natural-language description of an AI/ML work. The panel assigns a
+      Unified AI Readiness Level (AIRL, 1–9). Classification can take several minutes on large local models.
+    </p>
+    <form method="post" action="/classify" id="classify-form">
+      <label for="description">Description</label>
+      <textarea id="description" name="description" required placeholder="Describe the AI/ML system, data, environment, and maturity evidence…"></textarea>
+
+      <details>
+        <summary>Advanced</summary>
+        <div class="row">
+          <div>
+            <label for="seed">Seed</label>
+            <input type="number" id="seed" name="seed" value="{{ seed }}" />
+          </div>
+          <div>
+            <label for="profile">Profile</label>
+            <select id="profile" name="profile">
+              <option value="single" {% if profile == "single" %}selected{% endif %}>single</option>
+              <option value="hetero" {% if profile == "hetero" %}selected{% endif %}>hetero</option>
+            </select>
+          </div>
+          <div>
+            <label><input type="checkbox" name="no_chief" value="true" /> Skip chief (ℓ* only)</label>
+          </div>
+        </div>
+      </details>
+
+      <button type="submit" id="submit-btn">Classify</button>
+    </form>
+    <p class="hint">
+      Model: <code>{{ model }}</code> · API: <code>POST /api/classify</code> · Docs: <a href="/docs">/docs</a>
+    </p>
+  </main>
+  <script>
+    document.getElementById("classify-form").addEventListener("submit", function () {
+      var btn = document.getElementById("submit-btn");
+      btn.disabled = true;
+      btn.textContent = "Running panel…";
+    });
+  </script>
+</body>
+</html>

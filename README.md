@@ -1,0 +1,86 @@
+# RAIL — Readiness Assessment via Independent LLM-experts
+
+Local panel-of-experts classifier that assigns a **Unified AI Readiness Level (AIRL, 1–9)** to a natural-language description of an AI/ML work. Runs fully on [Ollama](https://ollama.com) (designed for a single RTX 4090 24 GB).
+
+## Install
+
+```bash
+# Ollama ≥ 0.5 running locally
+ollama serve
+
+# Pull a model that fits 24 GB at Q4 with 8k context (primary recommendation)
+ollama pull qwen3:32b
+# Heterogeneous profile (optional smaller dimension model)
+ollama pull qwen3:14b
+
+python -m venv .venv
+source .venv/bin/activate
+pip install -e ".[dev]"
+```
+
+Environment overrides: `RAIL_MODEL`, `RAIL_DIM_MODEL`, `RAIL_PROFILE` (`single`|`hetero`), `RAIL_SEED`, `OLLAMA_HOST`, `RAIL_RESEARCH_LOG`.
+
+**VRAM:** a 32B Q4 model is ~20 GB; RAIL uses `num_ctx=8192`. If `ollama ps` shows CPU spill, lower context or use a 27B/14B fallback. Temperature is always `0` with a fixed seed (default `7`).
+
+## Profiles
+
+| Profile | Behavior |
+|---------|----------|
+| `single` (default) | One model for all 8 calls |
+| `hetero` | Large model for Evidence + Chief; smaller for D1–D6. Batch mode phase-batches to avoid load thrash. |
+
+## CLI
+
+```bash
+rail doctor
+rail classify "Your AI/ML project description…"
+rail classify --file desc.txt --json
+rail classify --no-chief "…"          # stop at ℓ*
+rail batch input.csv --text-col description --out labels.jsonl --resume
+rail serve --host 0.0.0.0 --port 8000
+```
+
+## API + web app
+
+`rail serve` starts one FastAPI process (default bind **`0.0.0.0:8000`** — reachable on your LAN; **no auth in v1**).
+
+| Endpoint | Purpose |
+|----------|---------|
+| `GET /` | Web form (description → verdict page) |
+| `POST /classify` | HTML result (same pipeline as API) |
+| `POST /api/classify` | JSON body `{ "description": "…" }` → full `RailResult` |
+| `GET /api/health` | Ollama reachability + model config |
+| `GET /docs` | OpenAPI |
+
+Example:
+
+```bash
+curl -s http://127.0.0.1:8000/api/classify \
+  -H 'Content-Type: application/json' \
+  -d '{"description":"Validated CNN on real clinical data with ethics approval."}'
+```
+
+### Deploying later
+
+v1 is LAN/research. The same `/api/*` contract is meant for public deploy later: put TLS and auth in a reverse proxy, add rate limits, and (for cloud timeouts) an async job/poll API—without rewriting the classifier. A container can run `uvicorn rail.web:app --host 0.0.0.0` with Ollama as a sibling service.
+
+## Research log
+
+Every successful classify (CLI, API, or web) appends one JSONL record to `logs/rail_research.jsonl` (override with `--research-log` / `RAIL_RESEARCH_LOG`):
+
+- `description`, `evidence` (incl. rationale), each dimension’s cap/quote/rationale
+- `minimum_rule` (`deterministic_level`, `applied_caps`, `rho`)
+- `chief`, `final_level`, `justification`, `model_info`
+
+Optional LLM I/O audit: `--audit path.jsonl`.
+
+## Tests
+
+```bash
+pytest                 # offline (no GPU)
+RAIL_LIVE=1 pytest     # smoke against real Ollama
+```
+
+## Architecture
+
+Seven independent Stage-1 agents (Evidence + D1–D6) → deterministic `ℓ* = min(ℓ, caps, ρ)` → Chief may confirm or lower → hard clamp `AIRL = min(v, ℓ*)` in Python.

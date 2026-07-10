@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>RAIL verdict</title>
+  <style>
+    :root {
+      --bg: #f3f0e8;
+      --ink: #1a1f1c;
+      --muted: #5a635c;
+      --accent: #0d5c4d;
+      --line: #c9c4b8;
+      --card: #fffcf5;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "IBM Plex Sans", "Segoe UI", sans-serif;
+      background:
+        radial-gradient(ellipse at 10% 0%, #dfece6 0%, transparent 50%),
+        var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+    }
+    main {
+      max-width: 48rem;
+      margin: 0 auto;
+      padding: 2.5rem 1.25rem 4rem;
+    }
+    a.back {
+      color: var(--accent);
+      text-decoration: none;
+      font-size: 0.9rem;
+    }
+    h1 {
+      font-family: "IBM Plex Serif", Georgia, serif;
+      font-size: 1.75rem;
+      color: var(--accent);
+      margin: 1rem 0 0.25rem;
+    }
+    .airl {
+      font-size: 3rem;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      margin: 0.5rem 0 1rem;
+    }
+    .meta { color: var(--muted); margin-bottom: 1.25rem; line-height: 1.5; }
+    .just {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 1rem 1.1rem;
+      line-height: 1.5;
+      margin-bottom: 1.5rem;
+    }
+    details {
+      border-top: 1px solid var(--line);
+      padding: 0.75rem 0;
+    }
+    summary {
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .body {
+      margin-top: 0.5rem;
+      color: var(--muted);
+      font-size: 0.92rem;
+      line-height: 1.45;
+      white-space: pre-wrap;
+    }
+    .error {
+      color: #8b1e1e;
+      background: #f8e8e8;
+      padding: 1rem;
+      border-radius: 6px;
+    }
+    .desc {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 1.5rem;
+      max-height: 6rem;
+      overflow: auto;
+      white-space: pre-wrap;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <a class="back" href="/">← New classification</a>
+    {% if error %}
+      <h1>Classification failed</h1>
+      <p class="error">{{ error }}</p>
+    {% else %}
+      <h1>Verdict</h1>
+      <p class="airl">AIRL {{ result.final_level }}</p>
+      <p class="meta">
+        Panel ℓ* = {{ result.deterministic_level }}
+        (evidence {{ result.provisional_level }})
+        · Caps: {% if result.applied_caps %}{{ result.applied_caps | join(", ") }}{% else %}—{% endif %}
+        {% if result.chief %}
+          · Chief:
+          {% if result.final_level < result.deterministic_level %}lowers{% else %}confirms{% endif %}
+          {% if result.chief.dissent %} · dissent: {{ result.chief.dissent }}{% endif %}
+        {% else %}
+          · Chief: skipped
+        {% endif %}
+      </p>
+      <div class="just">{{ result.justification }}</div>
+      <p class="desc"><strong>Input</strong><br />{{ description }}</p>
+
+      <h2 style="font-size:1.1rem;margin:1.5rem 0 0.5rem;">Panel detail</h2>
+      <details open>
+        <summary>Evidence Expert — level {{ result.evidence.provisional_level }}</summary>
+        <div class="body">{{ result.evidence.rationale }}
+
+Environment: {{ result.evidence.environment }}
+Decisive evidence: {{ result.evidence.decisive_evidence }}
+Regulated: {{ result.evidence.regulated_domain_flag }}, certification: {{ result.evidence.certification_mentioned }}
+Rules: {{ result.evidence.applied_rules }}</div>
+      </details>
+      {% for d in result.dimensions %}
+      <details>
+        <summary>{{ d.key }} {{ d.name }} — cap {{ d.verdict.cap }}</summary>
+        <div class="body">{{ d.verdict.rationale }}
+
+Evidence: {% if d.verdict.evidence %}{{ d.verdict.evidence }}{% else %}(silent){% endif %}</div>
+      </details>
+      {% endfor %}
+      {% if result.chief %}
+      <details>
+        <summary>Chief Expert — level {{ result.chief.level }}</summary>
+        <div class="body">{{ result.chief.justification }}
+
+Dissent: {% if result.chief.dissent %}{{ result.chief.dissent }}{% else %}—{% endif %}</div>
+      </details>
+      {% endif %}
+    {% endif %}
+  </main>
+</body>
+</html>
