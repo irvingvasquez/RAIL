@@ -46,6 +46,8 @@ def _config_from_args(args: argparse.Namespace) -> Config:
         overrides["audit_path"] = Path(args.audit)
     if getattr(args, "research_log", None):
         overrides["research_log_path"] = Path(args.research_log)
+    if getattr(args, "prompts", None):
+        overrides["expert_prompts_path"] = Path(args.prompts)
     if getattr(args, "host", None) and args.command == "serve":
         overrides["web_host"] = args.host
     if getattr(args, "port", None) is not None and args.command == "serve":
@@ -101,6 +103,7 @@ def cmd_doctor(args: argparse.Namespace) -> int:
     print(f"seed: {cfg.seed} (fixed)")
     print(f"temperature: 0 (fixed)")
     print(f"research_log: {cfg.research_log_path}")
+    print(f"expert_prompts: {cfg.expert_prompts_path}")
 
     try:
         import ollama
@@ -168,6 +171,11 @@ def build_parser() -> argparse.ArgumentParser:
         sp.add_argument("--seed", type=int, default=None)
         sp.add_argument("--audit", default=None, help="JSONL path for LLM I/O audit")
         sp.add_argument("--research-log", default=None, help="Research JSONL path")
+        sp.add_argument(
+            "--prompts",
+            default=None,
+            help="Expert prompts JSON (default: prompts/rail_experts.json)",
+        )
 
     c = sub.add_parser("classify", help="Classify one description")
     c.add_argument("text", nargs="?", default=None)

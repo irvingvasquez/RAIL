@@ -41,9 +41,11 @@ def classify(
         cfg = load_config()
 
     started = datetime.now(timezone.utc).isoformat()
-    evidence = agents.run_evidence(description, cfg)
-    dimensions = agents.run_all_dimensions(description, cfg)
+    evidence, ev_usage = agents.run_evidence(description, cfg)
+    dimensions, dim_usages = agents.run_all_dimensions(description, cfg)
     caps = [d.verdict.cap for d in dimensions]
+
+    token_calls: list[dict[str, Any]] = [{"role": "evidence", **ev_usage}, *dim_usages]
 
     chief: ChiefVerdict | None = None
     if no_chief:
@@ -66,9 +68,10 @@ def classify(
             evidence.certification_mentioned,
         )
         try:
-            chief = agents.run_chief(
+            chief, chief_usage = agents.run_chief(
                 description, evidence, dimensions, l_star_pre, binding_pre, cfg
             )
+            token_calls.append({"role": "chief", **chief_usage})
             chief_level = chief.level
         except Exception:  # noqa: BLE001
             chief = ChiefVerdict(
@@ -110,6 +113,8 @@ def classify(
             "temperature": 0,
             "started": started,
             "ended": ended,
+            "expert_prompts_path": str(cfg.expert_prompts_path),
+            "token_usage": token_calls,
         },
     )
     if write_research_log:
@@ -166,11 +171,16 @@ def batch(
         # Phase-batch: dimensions first (small model), then evidence+chief (large)
         pending = [(rid, text) for rid, text in rows if rid not in done]
         dim_cache: dict[str, list[DimensionResult]] = {}
+        dim_usage_cache: dict[str, list[dict[str, Any]]] = {}
         for rid, text in pending:
-            dim_cache[rid] = agents.run_all_dimensions(text, cfg)
+            dims, usages = agents.run_all_dimensions(text, cfg)
+            dim_cache[rid] = dims
+            dim_usage_cache[rid] = usages
 
         for rid, text in pending:
-            result = _classify_with_dims(text, dim_cache[rid], cfg)
+            result = _classify_with_dims(
+                text, dim_cache[rid], cfg, dim_usages=dim_usage_cache[rid]
+            )
             _append_batch_line(out_jsonl, rid, text, result, cfg)
             written += 1
     else:
@@ -188,11 +198,17 @@ def _classify_with_dims(
     description: str,
     dimensions: list[DimensionResult],
     cfg: Config,
+    *,
+    dim_usages: list[dict[str, Any]] | None = None,
 ) -> RailResult:
     """Classify using precomputed dimension results (hetero phase-batch)."""
     started = datetime.now(timezone.utc).isoformat()
-    evidence = agents.run_evidence(description, cfg)
+    evidence, ev_usage = agents.run_evidence(description, cfg)
     caps = [d.verdict.cap for d in dimensions]
+    token_calls: list[dict[str, Any]] = [
+        {"role": "evidence", **ev_usage},
+        *(dim_usages or []),
+    ]
     from rail.aggregate import minimum_rule
 
     l_star_pre, binding_pre = minimum_rule(
@@ -202,9 +218,10 @@ def _classify_with_dims(
         evidence.certification_mentioned,
     )
     try:
-        chief = agents.run_chief(
+        chief, chief_usage = agents.run_chief(
             description, evidence, dimensions, l_star_pre, binding_pre, cfg
         )
+        token_calls.append({"role": "chief", **chief_usage})
         chief_level = chief.level
     except Exception:  # noqa: BLE001
         chief = ChiefVerdict(
@@ -244,6 +261,7 @@ def _classify_with_dims(
             "started": started,
             "ended": ended,
             "phase_batched": True,
+            "token_usage": token_calls,
         },
     )
     append_research_log(cfg.research_log_path, description, result)

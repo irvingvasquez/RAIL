@@ -1,0 +1,44 @@
+TITLE: Sistema de visión computacional aplicado a la detección de tomates
+
+ABSTRACT: Tomato production in Mexico stands out for its magnitude, being the ninth
+largest in the world. However, in recent years there has been a decline in produc-
+tion, which highlights the importance of implementing modern technology and
+techniques to reverse this trend. An example of this is the use of growth monito-
+ring systems, which allow a more precise control of the crop.
+This thesis work proposes a computer vision system to detect the different ripe-
+ning stages of tomatoes. The system is based on a computer vision task known as
+object detection, which consists of locating objects within digital images or videos
+using bounding boxes and classifying them into the corresponding class. What is
+remarkable about this proposal is its use of a synthetically created database.
+The proposed system consists of two main stages: the first involves the crea-
+tion of the algorithm to generate the databank, along with the optimization of
+its parameters using a genetic algorithm. The second stage focuses on training
+the YOLOv5m model, a general-purpose multi-class object detector. This model
+stands out for its ability to perform detection in a single step, approaching the
+problem as a regression task to simultaneously locate and classify the object. For
+this purpose, the data bank generated in the previous stage is employed.
+Finally, the results obtained using this methodology are presented, which de-
+monstrate that the training of a vision model with synthetic databank simulating
+a real environment is effective for the detection of maturation stages in a real
+environment. As a result, an average detection rate of about 14 % is obtained.
+
+EXPERIMENTS SUMMARY: El capítulo de experimentos se estructura en dos fases principales orientadas a validar el uso de imágenes sintéticas en la detección de las etapas de maduración del tomate dentro de entornos reales.
+
+La primera fase corresponde a la etapa de optimización, la cual se programó en Python utilizando librerías de código abierto y se ejecutó en un equipo con sistema operativo Ubuntu, procesador AMD Ryzen 7, 32 GB de RAM y una tarjeta gráfica Nvidia GeForce RTX 3080. Para determinar la medida de aptitud o *fitness* de los individuos dentro del algoritmo genético, se utilizó la métrica mAP50 calculada a partir de una base de datos de evaluación en entorno real compuesta por 190 imágenes que contenían 3,626 ejemplos de tomates. El algoritmo genético operó con una población de 10 individuos a lo largo de 10 generaciones, fijando una probabilidad de cruza de 0.85 y una probabilidad de mutación de 0.1, completando el proceso completo en aproximadamente 2.1 días. Al finalizar, los valores de aptitud resultaron numéricamente bajos debido a que el detector YOLOv5 nano empleado para guiar la optimización heurística solo se entrenó con 10 épocas. A pesar de ello, se identificó al "individuo 7" como el mejor de la población con un *fitness* de 0.069962. Su cromosoma determinó un 96% de probabilidad de cambio de fondo, un solo tomate por imagen nueva, un 3% de probabilidad de oclusión, un 80.75% de cobertura de la hoja sobre el fruto en caso de oclusión y un tamaño del tomate del 5.75% respecto a la dimensión de la imagen.
+
+La segunda fase consistió en la prueba en el caso de estudio, donde se emplearon los datos sintéticos generados por el mejor individuo para entrenar el modelo robusto YOLOv5 medium con hiperparámetros fijos: optimizador ADAM, tamaño de lote de 16, tasa de aprendizaje de $1\times10^{-3}$ y 200 épocas de entrenamiento. En un primer entrenamiento sin técnicas adicionales se alcanzó un mAP50 general de 0.0779; este rendimiento discreto se atribuyó a que todos los objetos sintéticos poseían un tamaño idéntico y a que el conjunto de validación real carecía de balance en sus clases. Posteriormente, al incorporar la aumentación de datos propia de YOLO (transformaciones geométricas y de color) en el segundo entrenamiento, el mAP50 general ascendió a 0.0907 y la métrica de *recall* escaló a 0.171.
+
+Para realizar el análisis de desempeño, se contrastaron los resultados mediante matrices de confusión frente a modelos entrenados únicamente con las imágenes controladas originales sin modificar. Las pruebas evidenciaron que el modelo alimentado con datos originales no fue capaz de detectar ninguna clase en entornos reales, mientras que el modelo con datos sintéticos sí demostró aprendizaje y capacidad de generalización, identificando en promedio el 6.83% de las instancias por clase cuando se sumaba la aumentación propia de YOLO. Ante la limitación observada en la rigidez del tamaño de los frutos, se efectuó una segunda ejecución del algoritmo de optimización aplicando dos modificaciones: incrementar a 50 las épocas de entrenamiento para calcular el *fitness* e introducir una variación aleatoria en el tamaño de los tomates (con un límite inferior fijado por el gen respectivo y un máximo de 1). Esta nueva optimización entregó un mejor individuo con parámetros reajustados: 50.39% de probabilidad de cambio de fondo, 5 tomates por imagen, 79.47% de probabilidad de oclusión con un 16.62% de cobertura de la hoja, y un rango de tamaño de frutos de entre el 2.66% y el 100% de la imagen. Tras entrenar nuevamente el modelo final con este nuevo banco sintético, las matrices de confusión reflejaron un incremento sustancial en las detecciones, destacando las clases rojo-naranja y naranja con aumentos del 20%, y consiguiendo una mejora promedio global del 14% en la tasa de detección de todas las clases en comparación con el uso del banco de imágenes original sin procesar.
+
+CONCLUSIONS: El objetivo de desarrollar un sistema de detección de etapas de maduración en
+tomates en un invernadero usando un conjunto de datos constituidos por imágenes
+sintéticas fue alcanzado, llegando a las siguientes conclusiones:
+Nuestro algoritmo de optimización es capaz de ajustar los parámetros de θ
+para la función T que mejora el desempeño de detección.
+El algoritmo de transformación (T ) puede ser adaptado a cualquier objeto
+que se quiera detectar, por lo cual puede ser utilizado con cualquier cultivo.
+Los experimentos realizados dan evidencia que el modelo YOLO puede ge-
+neralizar objetos usando imágenes sintéticas que se asemejen a del mundo
+real como entrada para el entrenamiento.
+Se alcanzo una mejora de desempeño del 14 % usando nuestra metodologı́a
+de transformación de datos.

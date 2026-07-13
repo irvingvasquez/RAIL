@@ -22,6 +22,9 @@ dev = ["pytest>=8", "httpx>=0.27"]
 
 [project.scripts]
 rail = "rail.cli:main"
+rail-baseline = "rail.baseline_cli:main"
+rail-baseline-batch = "rail.baseline_batch:main"
+rail-batch = "rail.rail_batch:main"
 
 [tool.setuptools.packages.find]
 where = ["."]

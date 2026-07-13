@@ -22,6 +22,9 @@ class Config:
     parallel: int = 1
     audit_path: Path | None = None
     research_log_path: Path = field(default_factory=lambda: Path("logs/rail_research.jsonl"))
+    expert_prompts_path: Path = field(
+        default_factory=lambda: Path("prompts/rail_experts.json")
+    )
     web_host: str = "0.0.0.0"
     web_port: int = 8000
 
@@ -42,6 +45,7 @@ def load_config(**overrides: object) -> Config:
 
     research = os.environ.get("RAIL_RESEARCH_LOG", "logs/rail_research.jsonl")
     audit = os.environ.get("RAIL_AUDIT")
+    expert_prompts = os.environ.get("RAIL_EXPERT_PROMPTS", "prompts/rail_experts.json")
 
     cfg = Config(
         host=os.environ.get("OLLAMA_HOST", os.environ.get("RAIL_OLLAMA_HOST", "http://localhost:11434")),
@@ -52,6 +56,7 @@ def load_config(**overrides: object) -> Config:
         seed=int(os.environ.get("RAIL_SEED", "7")),
         research_log_path=Path(research),
         audit_path=Path(audit) if audit else None,
+        expert_prompts_path=Path(expert_prompts),
         web_host=os.environ.get("RAIL_WEB_HOST", "0.0.0.0"),
         web_port=int(os.environ.get("RAIL_WEB_PORT", "8000")),
     )

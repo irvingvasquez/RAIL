@@ -12,6 +12,16 @@ from rail.rulebook import DIMENSIONS
 from rail.schemas import ChiefVerdict, DimensionResult, DimensionVerdict, EvidenceVerdict
 
 
+def _usage(prompt: int = 100) -> dict:
+    return {
+        "prompt_tokens": prompt,
+        "completion_tokens": 20,
+        "total_tokens": prompt + 20,
+        "num_ctx": 8192,
+        "prompt_pct_of_ctx": round(100.0 * prompt / 8192, 2),
+    }
+
+
 def _evidence(level: int = 5, regulated: bool = False, certified: bool = False) -> EvidenceVerdict:
     return EvidenceVerdict(
         provisional_level=level,
@@ -41,19 +51,29 @@ def _dims(caps: list[int]) -> list[DimensionResult]:
     return out
 
 
+def _dim_usages(caps: list[int]) -> list[dict]:
+    return [{"role": f"D{i+1}", **_usage(50)} for i in range(len(caps))]
+
+
 def test_legal_gap_pipeline(tmp_path: Path):
     cfg = Config(research_log_path=tmp_path / "research.jsonl")
     caps = [9, 9, 9, 4, 9, 9]
     with (
-        patch("rail.agents.run_evidence", return_value=_evidence(5)),
-        patch("rail.agents.run_all_dimensions", return_value=_dims(caps)),
+        patch("rail.agents.run_evidence", return_value=(_evidence(5), _usage())),
+        patch(
+            "rail.agents.run_all_dimensions",
+            return_value=(_dims(caps), _dim_usages(caps)),
+        ),
         patch(
             "rail.agents.run_chief",
-            return_value=ChiefVerdict(
-                level=4,
-                agrees_with_panel=True,
-                justification="Legal gap binds at 4.",
-                dissent="",
+            return_value=(
+                ChiefVerdict(
+                    level=4,
+                    agrees_with_panel=True,
+                    justification="Legal gap binds at 4.",
+                    dissent="",
+                ),
+                _usage(200),
             ),
         ),
     ):
@@ -61,6 +81,7 @@ def test_legal_gap_pipeline(tmp_path: Path):
     assert result.final_level == 4
     assert result.deterministic_level == 4
     assert result.applied_caps == ["D4"]
+    assert "token_usage" in result.model_info
     lines = (tmp_path / "research.jsonl").read_text().strip().splitlines()
     assert len(lines) == 1
     rec = json.loads(lines[0])
@@ -68,20 +89,31 @@ def test_legal_gap_pipeline(tmp_path: Path):
     assert rec["minimum_rule"]["deterministic_level"] == 4
     assert rec["evidence"]["rationale"]
     assert len(rec["dimensions"]) == 6
+    assert rec["token_usage"][0]["prompt_pct_of_ctx"] is not None
 
 
 def test_regulated_no_cert(tmp_path: Path):
     cfg = Config(research_log_path=tmp_path / "research.jsonl")
+    caps = [9] * 6
     with (
-        patch("rail.agents.run_evidence", return_value=_evidence(9, regulated=True, certified=False)),
-        patch("rail.agents.run_all_dimensions", return_value=_dims([9] * 6)),
+        patch(
+            "rail.agents.run_evidence",
+            return_value=(_evidence(9, regulated=True, certified=False), _usage()),
+        ),
+        patch(
+            "rail.agents.run_all_dimensions",
+            return_value=(_dims(caps), _dim_usages(caps)),
+        ),
         patch(
             "rail.agents.run_chief",
-            return_value=ChiefVerdict(
-                level=7,
-                agrees_with_panel=True,
-                justification="R9 caps at 7.",
-                dissent="",
+            return_value=(
+                ChiefVerdict(
+                    level=7,
+                    agrees_with_panel=True,
+                    justification="R9 caps at 7.",
+                    dissent="",
+                ),
+                _usage(),
             ),
         ),
     ):
@@ -94,15 +126,21 @@ def test_chief_cannot_raise(tmp_path: Path):
     cfg = Config(research_log_path=tmp_path / "research.jsonl")
     caps = [9, 9, 9, 4, 9, 9]
     with (
-        patch("rail.agents.run_evidence", return_value=_evidence(5)),
-        patch("rail.agents.run_all_dimensions", return_value=_dims(caps)),
+        patch("rail.agents.run_evidence", return_value=(_evidence(5), _usage())),
+        patch(
+            "rail.agents.run_all_dimensions",
+            return_value=(_dims(caps), _dim_usages(caps)),
+        ),
         patch(
             "rail.agents.run_chief",
-            return_value=ChiefVerdict(
-                level=8,
-                agrees_with_panel=False,
-                justification="Tried to raise.",
-                dissent="wanted 8",
+            return_value=(
+                ChiefVerdict(
+                    level=8,
+                    agrees_with_panel=False,
+                    justification="Tried to raise.",
+                    dissent="wanted 8",
+                ),
+                _usage(),
             ),
         ),
     ):
@@ -115,15 +153,21 @@ def test_chief_lowers_appends_chief(tmp_path: Path):
     cfg = Config(research_log_path=tmp_path / "research.jsonl")
     caps = [9, 9, 9, 4, 9, 9]
     with (
-        patch("rail.agents.run_evidence", return_value=_evidence(5)),
-        patch("rail.agents.run_all_dimensions", return_value=_dims(caps)),
+        patch("rail.agents.run_evidence", return_value=(_evidence(5), _usage())),
+        patch(
+            "rail.agents.run_all_dimensions",
+            return_value=(_dims(caps), _dim_usages(caps)),
+        ),
         patch(
             "rail.agents.run_chief",
-            return_value=ChiefVerdict(
-                level=3,
-                agrees_with_panel=False,
-                justification="Lowering.",
-                dissent="conservative",
+            return_value=(
+                ChiefVerdict(
+                    level=3,
+                    agrees_with_panel=False,
+                    justification="Lowering.",
+                    dissent="conservative",
+                ),
+                _usage(),
             ),
         ),
     ):
@@ -137,24 +181,34 @@ def test_order_independence(tmp_path: Path):
     cfg = Config(research_log_path=tmp_path / "a.jsonl")
     caps = [6, 9, 9, 4, 9, 9]
     dims = _dims(caps)
-    # reverse presentation order but keep keys — pipeline uses list order matching DIMENSIONS
     with (
-        patch("rail.agents.run_evidence", return_value=_evidence(8)),
-        patch("rail.agents.run_all_dimensions", return_value=dims),
+        patch("rail.agents.run_evidence", return_value=(_evidence(8), _usage())),
+        patch(
+            "rail.agents.run_all_dimensions",
+            return_value=(dims, _dim_usages(caps)),
+        ),
         patch(
             "rail.agents.run_chief",
-            return_value=ChiefVerdict(level=4, agrees_with_panel=True, justification="ok", dissent=""),
+            return_value=(
+                ChiefVerdict(level=4, agrees_with_panel=True, justification="ok", dissent=""),
+                _usage(),
+            ),
         ),
     ):
         r1 = classify("order1", cfg, write_research_log=False)
 
-    # Same caps in DIMENSIONS order again
     with (
-        patch("rail.agents.run_evidence", return_value=_evidence(8)),
-        patch("rail.agents.run_all_dimensions", return_value=_dims(caps)),
+        patch("rail.agents.run_evidence", return_value=(_evidence(8), _usage())),
+        patch(
+            "rail.agents.run_all_dimensions",
+            return_value=(_dims(caps), _dim_usages(caps)),
+        ),
         patch(
             "rail.agents.run_chief",
-            return_value=ChiefVerdict(level=4, agrees_with_panel=True, justification="ok", dissent=""),
+            return_value=(
+                ChiefVerdict(level=4, agrees_with_panel=True, justification="ok", dissent=""),
+                _usage(),
+            ),
         ),
     ):
         r2 = classify("order2", cfg, write_research_log=False)
@@ -165,9 +219,13 @@ def test_order_independence(tmp_path: Path):
 
 def test_no_chief(tmp_path: Path):
     cfg = Config(research_log_path=tmp_path / "research.jsonl")
+    caps = [9] * 6
     with (
-        patch("rail.agents.run_evidence", return_value=_evidence(5)),
-        patch("rail.agents.run_all_dimensions", return_value=_dims([9] * 6)),
+        patch("rail.agents.run_evidence", return_value=(_evidence(5), _usage())),
+        patch(
+            "rail.agents.run_all_dimensions",
+            return_value=(_dims(caps), _dim_usages(caps)),
+        ),
     ):
         result = classify("ablation", cfg, no_chief=True)
     assert result.chief is None

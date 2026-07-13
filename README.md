@@ -37,7 +37,41 @@ rail classify "Your AI/ML project description…"
 rail classify --file desc.txt --json
 rail classify --no-chief "…"          # stop at ℓ*
 rail batch input.csv --text-col description --out labels.jsonl --resume
+rail-batch -d data -o logs/rail_batch_results.json
 rail serve --host 0.0.0.0 --port 8000
+```
+
+## Data
+
+Put evaluation descriptions in [`data/`](data/). Prompt templates live in [`prompts/`](prompts/):
+
+- Panel experts (Evidence, D1–D6, Chief): [`prompts/rail_experts.json`](prompts/rail_experts.json)
+- Baseline single-shot: [`prompts/baseline_general.txt`](prompts/baseline_general.txt)
+
+```bash
+rail classify --file data/your_description.txt --prompts prompts/rail_experts.json
+rail-baseline -p prompts/baseline_general.txt -d data/your_description.txt
+rail batch data/descriptions.csv --text-col description --out labels.jsonl
+```
+
+
+## Baseline (comparison method)
+
+Single Ollama call. Reads a **prompt file** and a **description file**, then queries the LLM.
+Templates live in [`prompts/`](prompts/) — edit or add variants (e.g. `baseline_conservative.txt`).
+
+```bash
+rail-baseline -p prompts/baseline_general.txt -d data/your_description.txt
+rail-baseline --prompt prompts/baseline_general.txt --description data/your_description.txt --json
+rail-baseline -p prompts/baseline_general.txt -d data/your_description.txt --model qwen3:32b
+```
+
+Use `{description}` inside the prompt file as a placeholder for the work text. Logs to `logs/rail_baseline.jsonl` by default (`--no-log` to skip).
+
+Batch over everything in `data/`:
+
+```bash
+rail-baseline-batch -d data -p prompts/baseline_general.txt -o logs/baseline_batch_results.json
 ```
 
 ## API + web app

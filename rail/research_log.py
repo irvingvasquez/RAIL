@@ -45,6 +45,10 @@ def build_research_record(description: str, result: RailResult) -> dict[str, Any
 def append_research_log(path: Path, description: str, result: RailResult) -> dict[str, Any] | None:
     """Write one research record. Best-effort: log errors to stderr, never raise."""
     record = build_research_record(description, result)
+    # Surface token usage at top level for easier grepping
+    token_usage = result.model_info.get("token_usage")
+    if token_usage is not None:
+        record["token_usage"] = token_usage
     try:
         path.parent.mkdir(parents=True, exist_ok=True)
         with path.open("a", encoding="utf-8") as f:

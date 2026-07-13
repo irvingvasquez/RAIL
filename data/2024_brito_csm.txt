@@ -1,0 +1,59 @@
+TITLE: Prototipo de segmentación semántica en la nube para imágenes ambientales.
+
+ABSTRACT: Este estudio aborda el problema crítico de la llegada masiva de sargazo a las
+costas de la Riviera Maya, México, un fenómeno que ha afectado significativamente
+el medio ambiente y la economía de la región. El sargazo, una macroalga que
+prolifera de manera excesiva, impacta negativamente en el turismo y en la salud
+de los ecosistemas marinos locales.
+Para enfrentar este desafío, se ha desarrollado un sistema innovador basado en
+una aplicación web que permite el monitoreo del sargazo. Los usuarios pueden car-
+gar imágenes costeras, que son procesadas utilizando redes neuronales profundas,
+específicamente Feature Pyramid Networks (FPN), para realizar la segmentación
+semántica de las imágenes y detectar con hasta 94 % de Exactitud las áreas afec-
+tadas por el sargazo.
+El flujo de este prototipo consiste en cargar una imagen, realizar el procesa-
+miento con el modelo de segmentación semántica entrenado con el banco de datos
+y cargado en el contenedor Docker y finaliza devolviendo la imagen segmentada,
+mostrándola al usuario. Para el entrenamiento del modelo, se hizo la comparación
+de dos arquitecturas de redes, comenzando con U-net que es uno de los modelos
+más utilizados para segmentación de imágenes y posteriormente fue entrenado con
+FPN y así definir cual de estas dos arquitecturas es mejor en cuestión de exactitud
+en la segmentación de las imágenes, obteniendo un mejor resultado con FPN.
+Esta arquitectura mostró ser una mejor opción para realizar el monitoreo del
+sargazo en las costas del caribe Mexicano, y brinda una herramienta que podría
+ser de gran valor para las autoridades de las zonas afectadas por el mismo. Esto
+facilita la toma de decisiones informadas para la gestión y mitigación del problema
+del sargazo, promoviendo una intervención más efectiva y sostenible en la región
+de la Riviera Maya.
+
+EXPERIMENTS SUMMARY: Para evaluar la efectividad de la detección de sargazo en imágenes ambientales obtenidas de redes sociales y dispositivos inteligentes, el estudio implementó un diseño experimental basado en una búsqueda en rejilla (Grid Search) para comparar las arquitecturas de redes neuronales U-Net y Feature Pyramid Networks (FPN). A través de este método se analizaron 24 combinaciones posibles de hiperparámetros para cada red, modificando la tasa de aprendizaje entre valores de $1 \times 10^{-4}$ y $1 \times 10^{-3}$, el tamaño de lote en opciones de 2, 3 y 4, y la duración del entrenamiento en variaciones de 15, 30, 45 y 60 épocas. Como factores constantes u ortogonales en todos los experimentos, se emplearon el optimizador AdamW y una inicialización aleatoria de los pesos. Respecto al procesamiento de los datos, el banco de imágenes se dividió destinando un 10% exclusivamente para las pruebas finales. Del 90% restante, se apartó un 15% para el conjunto de validación encargado de monitorear el progreso, mientras que el porcentaje remanente se utilizó para el entrenamiento de los modelos, evaluando su desempeño mediante las métricas de Intersección sobre Unión (IoU) y Exactitud. Debido a la alta demanda computacional de estas tareas, los entrenamientos se ejecutaron de manera local en un equipo con sistema operativo Ubuntu 20.04, 32 GB de memoria RAM, un procesador Intel Core i7 y una tarjeta gráfica Nvidia Geforce RTX 3080, elemento que resultó indispensable para hacer viables los tiempos de cómputo. Al analizar los resultados cuantitativos, se observó que la arquitectura U-Net alcanzó su mejor rendimiento con una tasa de aprendizaje de $1 \times 10^{-3}$, un tamaño de lote de 3 y tras 45 épocas, logrando un IoU máximo de 0.66 y una Exactitud del 93%. Por su parte, la arquitectura FPN superó estos resultados al conseguir un IoU de 0.67 y una Exactitud del 94% utilizando una tasa de aprendizaje de $1 \times 10^{-3}$ y un tamaño de lote de 3, requiriendo únicamente 30 épocas de entrenamiento. Un hallazgo relevante en el apartado técnico fue que todos los experimentos configurados con un tamaño de lote de 4 fallaron en ambas redes debido a un error de falta de memoria en la GPU, lo que evidenció una limitación del hardware frente a dicho hiperparámetro. Tras confirmarse la superioridad de FPN, el modelo seleccionado se exportó en formato PyTorch y se integró junto con una aplicación web Flask en un contenedor Docker, el cual fue desplegado en la plataforma Google Cloud Run para habilitar inferencias públicas en un entorno sin servidor. Las pruebas de eficiencia de este prototipo en la nube registraron una latencia de inicio del contenedor de 35 segundos y un tiempo promedio de respuesta de 10 segundos por solicitud de imagen, una cifra aceptable para el autor considerando el bajo flujo de usuarios concurrentes de este proyecto. Finalmente, el monitoreo arrojó que el contenedor mantuvo una sola instancia activa con un uso de CPU de apenas el 12%, lo que sugiere un margen de optimización futura para aprovechar mejor los recursos y agilizar el procesamiento.
+
+CONCLUSIONS: El desarrollo de este prototipo en la nube, basado en segmentación semántica
+de imágenes costeras con redes neuronales profundas, ha demostrado ser una he-rramienta efectiva para monitorear el sargazo en la Riviera Maya. Los resultados obtenidos con la arquitectura FPN confirman la Exactitud y el buen desempeño
+del modelo, desde su entrenamiento local hasta su despliegue en la nube.
+Eficacia del modelo: Los resultados experimentales indican que la arqui-
+tectura FPN con el encoder EfficientNet-b0 alcanzó una IoU de 67 % y un
+exactitud del 94 %. Estos valores confirman que el modelo es capaz de seg-
+mentar de manera eficaz el sargazo en las imágenes costeras, proporcionando
+una herramienta útil para la toma de decisiones por parte de autoridades y
+científicos en la gestión del sargazo.
+Comparación entre modelos: La comparación realizada entre U-Net y
+FPN mostró que FPN es más eficiente en la tarea de segmentación de sar-
+gazo. A pesar de que U-Net es una arquitectura comúnmente utilizada, los
+resultados demuestran que FPN es más adecuada para este tipo de imá-
+genes ambientales, debido a su capacidad para manejar múltiples escalas y
+combinar detalles finos con información contextual.
+Despliegue en la nube: El uso de Google Cloud Run para desplegar la
+aplicación web y la integración de Google Cloud Storage para almacenar el
+modelo permitió un despliegue escalable y de alto rendimiento. Este enfoque
+facilita que los usuarios accedan a la API de segmentación sin necesidad de
+infraestructuras locales, lo que mejora la accesibilidad y escalabilidad de la
+solución.
+Aplicabilidad en el monitoreo ambiental: Además de su uso en la de-
+tección de sargazo, el sistema tiene potencial para ser aplicado en áreas de
+monitoreo ambiental. La segmentación semántica puede extenderse a otros
+dominios donde se necesite identificar y clasificar elementos en imágenes.
+62Concluyendo, este trabajo ha logrado cumplir con los objetivos planteados,
+proporcionando una herramienta eficiente para el monitoreo del sargazo en las
+costas de la Riviera Maya, la cual podría ser extendida a otros escenarios de mo-
+nitoreo ambiental utilizando visión por computadora.

@@ -1,107 +1,108 @@
-"""Prompt builders for Evidence, Dimension, and Chief experts."""
+"""Prompt builders for Evidence, Dimension, and Chief experts.
+
+Templates are loaded from a single JSON file (default ``prompts/rail_experts.json``)
+with keys ``evidence``, ``D1``…``D6``, and ``chief``. Each entry has ``system``
+and ``user`` strings. Supported placeholders:
+
+- ``{description}`` — work description
+- ``{panel_report}`` — structured panel summary (chief user only)
+- ``{l_star}`` / ``{binding}`` — deterministic recommendation (chief user only)
+"""
 
 from __future__ import annotations
 
-from rail.rulebook import ASSIGNMENT_RULES, LEVEL_LADDER, DimensionSpec
+import json
+from pathlib import Path
+from typing import Any
+
+from rail.rulebook import DimensionSpec
 from rail.schemas import DimensionResult, EvidenceVerdict
 
-JSON_ONLY = (
-    "Respond ONLY with a single JSON object matching the schema. "
-    "No prose, no markdown fences."
-)
+DEFAULT_EXPERT_PROMPTS_PATH = Path("prompts/rail_experts.json")
+
+_REQUIRED_KEYS = ("evidence", "D1", "D2", "D3", "D4", "D5", "D6", "chief")
+
+_cache_path: Path | None = None
+_cache_data: dict[str, Any] | None = None
 
 
-def evidence_system() -> str:
-    return f"""You are the Evidence Expert on the RAIL panel (Readiness Assessment via Independent LLM-experts).
-Your job is to assign a provisional Unified AI Readiness Level (AIRL, 1–9) based on environmental evidence in the description.
-
-Do NOT evaluate the six readiness dimensions (specification, data existence, data quality, legality, expert knowledge, algorithmic). Other panel members do that.
-
-Environmental ladder:
-{LEVEL_LADDER}
-
-Assignment rules:
-{ASSIGNMENT_RULES}
-
-Instructions:
-- Apply R3: when ambiguous between adjacent levels, return the LOWER level.
-- R9 is expressed ONLY via regulated_domain_flag and certification_mentioned; the aggregator applies the cap. Do NOT put "R9" in applied_rules.
-- applied_rules may only include R1, R2, R3, R5, R6, R7 when they materially affected your judgment.
-- Return fields: provisional_level, environment, decisive_evidence, regulated_domain_flag, certification_mentioned, applied_rules, rationale (2–3 sentences).
-
-{JSON_ONLY}
-"""
+def clear_prompt_cache() -> None:
+    global _cache_path, _cache_data
+    _cache_path = None
+    _cache_data = None
 
 
-def evidence_user(description: str) -> str:
-    return f'Classify the following description:\n"""\n{description}\n"""'
+def load_expert_prompts(path: Path | str | None = None) -> dict[str, Any]:
+    """Load and cache the expert-prompts JSON."""
+    global _cache_path, _cache_data
+    p = Path(path) if path else DEFAULT_EXPERT_PROMPTS_PATH
+    p = p.resolve() if p.exists() else p
+    if _cache_data is not None and _cache_path == p:
+        return _cache_data
+    if not p.is_file():
+        raise FileNotFoundError(f"expert prompts JSON not found: {p}")
+    data = json.loads(p.read_text(encoding="utf-8"))
+    for key in _REQUIRED_KEYS:
+        if key not in data:
+            raise KeyError(f"expert prompts JSON missing key {key!r} in {p}")
+        entry = data[key]
+        if not isinstance(entry, dict) or "system" not in entry or "user" not in entry:
+            raise KeyError(f"expert {key!r} must have 'system' and 'user' strings in {p}")
+    _cache_path = p
+    _cache_data = data
+    return data
 
 
-def dimension_system(dim: DimensionSpec) -> str:
-    return f"""You are the Dimension Expert for {dim.key} ({dim.name}) on the RAIL panel.
-You evaluate ONLY this dimension. Ignore all other dimensions.
-
-Question: {dim.question}
-
-Cap policy (HARD):
-- cap = 4 iff the text explicitly shows: {dim.cap4}
-- cap = 6 iff the text explicitly shows: {dim.cap6}
-- Otherwise cap = 9
-
-SILENCE IS NEUTRAL — if the text says nothing about your dimension, cap = 9; do NOT infer gaps from absence.
-For any cap < 9 you MUST provide a verbatim quote in evidence; otherwise evidence may be "".
-
-Return fields: cap (exactly one of 9, 6, or 4), evidence, rationale.
-
-{JSON_ONLY}
-"""
+def _entry(expert: str, path: Path | str | None = None) -> dict[str, Any]:
+    return load_expert_prompts(path)[expert]
 
 
-def dimension_user(description: str) -> str:
-    return description
+def _format(template: str, **kwargs: object) -> str:
+    # Use replace for known keys so literal braces in prompts don't break
+    out = template
+    for key, value in kwargs.items():
+        out = out.replace("{" + key + "}", str(value))
+    return out
 
 
-def chief_system() -> str:
-    return f"""You are the presiding Chief Expert on the RAIL panel.
-You receive the full panel report and the deterministic recommendation ℓ*.
-
-Environmental ladder:
-{LEVEL_LADDER}
-
-Assignment rules:
-{ASSIGNMENT_RULES}
-
-Verdict policy (HARD):
-- The caps and minimum rule are HARD; you may CONFIRM or LOWER ℓ*, NEVER raise.
-- If a cap seems too strict, note it in dissent but it still binds.
-- Justification must be 1–2 sentences citing decisive evidence and any binding cap.
-
-Return fields: level, agrees_with_panel, justification, dissent ("" if full agreement).
-
-{JSON_ONLY}
-"""
+def evidence_system(*, prompts_path: Path | str | None = None) -> str:
+    return _entry("evidence", prompts_path)["system"]
 
 
-def chief_user(
+def evidence_user(description: str, *, prompts_path: Path | str | None = None) -> str:
+    return _format(_entry("evidence", prompts_path)["user"], description=description)
+
+
+def dimension_system(dim: DimensionSpec, *, prompts_path: Path | str | None = None) -> str:
+    return _entry(dim.key, prompts_path)["system"]
+
+
+def dimension_user(
     description: str,
-    evidence: EvidenceVerdict,
-    dimensions: list[DimensionResult],
-    l_star: int,
-    binding: list[str],
+    dim: DimensionSpec | None = None,
+    *,
+    prompts_path: Path | str | None = None,
 ) -> str:
+    key = dim.key if dim is not None else "D1"
+    # Prefer the matching dimension's user template; all default to {description}
+    try:
+        tmpl = _entry(key, prompts_path)["user"]
+    except KeyError:
+        tmpl = "{description}"
+    return _format(tmpl, description=description)
+
+
+def chief_system(*, prompts_path: Path | str | None = None) -> str:
+    return _entry("chief", prompts_path)["system"]
+
+
+def _panel_report(evidence: EvidenceVerdict, dimensions: list[DimensionResult]) -> str:
     dim_lines = []
     for d in dimensions:
         quote = d.verdict.evidence.strip() if d.verdict.evidence.strip() else "(silent)"
         dim_lines.append(f"- {d.key} ({d.name}): cap={d.verdict.cap}, evidence={quote}")
     dims_block = "\n".join(dim_lines)
-    binding_str = ", ".join(binding) if binding else "(none)"
-    return f"""Description:
-\"\"\"
-{description}
-\"\"\"
-
-Panel report:
-Evidence Expert:
+    return f"""Evidence Expert:
   provisional_level={evidence.provisional_level}
   environment={evidence.environment}
   decisive_evidence={evidence.decisive_evidence}
@@ -111,10 +112,23 @@ Evidence Expert:
   rationale={evidence.rationale}
 
 Dimension experts:
-{dims_block}
+{dims_block}"""
 
-Deterministic recommendation ℓ* = {l_star}
-Binding caps: {binding_str}
 
-Propose your final level (confirm or lower ℓ* only), justification, and any dissent.
-"""
+def chief_user(
+    description: str,
+    evidence: EvidenceVerdict,
+    dimensions: list[DimensionResult],
+    l_star: int,
+    binding: list[str],
+    *,
+    prompts_path: Path | str | None = None,
+) -> str:
+    binding_str = ", ".join(binding) if binding else "(none)"
+    return _format(
+        _entry("chief", prompts_path)["user"],
+        description=description,
+        panel_report=_panel_report(evidence, dimensions),
+        l_star=l_star,
+        binding=binding_str,
+    )

@@ -59,6 +59,50 @@ def fail_neutral_dimension(err: str) -> dict[str, Any]:
     return {"cap": 9, "evidence": "", "rationale": f"fail-neutral: {err}"}
 
 
+def empty_token_usage(num_ctx: int) -> dict[str, Any]:
+    return {
+        "prompt_tokens": None,
+        "completion_tokens": None,
+        "total_tokens": None,
+        "num_ctx": num_ctx,
+        "prompt_pct_of_ctx": None,
+    }
+
+
+def token_usage_from_response(resp: Any, num_ctx: int) -> dict[str, Any]:
+    """Extract Ollama prompt/completion counts; pct is vs configured num_ctx."""
+
+    def _get(key: str) -> int | None:
+        if resp is None:
+            return None
+        if isinstance(resp, dict):
+            val = resp.get(key)
+        else:
+            val = getattr(resp, key, None)
+        if val is None:
+            return None
+        try:
+            return int(val)
+        except (TypeError, ValueError):
+            return None
+
+    prompt = _get("prompt_eval_count")
+    completion = _get("eval_count")
+    total = None
+    if prompt is not None or completion is not None:
+        total = (prompt or 0) + (completion or 0)
+    pct = None
+    if prompt is not None and num_ctx > 0:
+        pct = round(100.0 * prompt / num_ctx, 2)
+    return {
+        "prompt_tokens": prompt,
+        "completion_tokens": completion,
+        "total_tokens": total,
+        "num_ctx": num_ctx,
+        "prompt_pct_of_ctx": pct,
+    }
+
+
 def chat(
     model: str,
     system: str,
@@ -67,16 +111,16 @@ def chat(
     cfg: Config,
     *,
     role: Role = "evidence",
-) -> dict[str, Any]:
-    """Call Ollama chat with JSON schema format; retry; role-aware failure."""
+) -> tuple[dict[str, Any], dict[str, Any]]:
+    """Call Ollama chat with JSON schema format; retry; role-aware failure.
+
+    Returns ``(parsed_payload, token_usage)``. ``prompt_pct_of_ctx`` is
+    prompt_tokens / num_ctx * 100 (configured context window for the call).
+    """
     import ollama
 
     client = ollama.Client(host=cfg.host)
     format_schema = schema.model_json_schema()
-    messages = [
-        {"role": "system", "content": system},
-        {"role": "user", "content": user},
-    ]
     last_err: Exception | None = None
     user_content = user
 
@@ -96,7 +140,11 @@ def chat(
                     "num_ctx": cfg.num_ctx,
                 },
             )
-            content = resp["message"]["content"]
+            if isinstance(resp, dict):
+                content = resp["message"]["content"]
+            else:
+                content = resp.message.content
+            usage = token_usage_from_response(resp, cfg.num_ctx)
             if cfg.audit_path:
                 _audit_write(
                     cfg.audit_path,
@@ -107,9 +155,10 @@ def chat(
                         "attempt": attempt,
                         "request": {"system": system, "user": user_content},
                         "response": content,
+                        "token_usage": usage,
                     },
                 )
-            return parse_and_validate(content, schema)
+            return parse_and_validate(content, schema), usage
         except Exception as e:  # noqa: BLE001 — connection, JSON, validation
             last_err = e
             user_content = (
@@ -118,9 +167,9 @@ def chat(
             )
 
     err_msg = str(last_err) if last_err else "unknown error"
+    usage = empty_token_usage(cfg.num_ctx)
     if role == "dimension":
-        return fail_neutral_dimension(err_msg)
+        return fail_neutral_dimension(err_msg), usage
     if role == "evidence":
         raise RuntimeError(f"evidence agent failed after retries: {err_msg}") from last_err
-    # chief: caller handles fallback
     raise RuntimeError(f"chief agent failed after retries: {err_msg}") from last_err

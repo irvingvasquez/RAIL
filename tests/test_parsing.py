@@ -61,7 +61,7 @@ def test_chat_dimension_fail_neutral():
     mock_client.chat.side_effect = ConnectionError("down")
 
     with patch("ollama.Client", return_value=mock_client):
-        result = client_mod.chat(
+        result, usage = client_mod.chat(
             "m",
             "sys",
             "user",
@@ -71,6 +71,8 @@ def test_chat_dimension_fail_neutral():
         )
     assert result["cap"] == 9
     assert "fail-neutral" in result["rationale"]
+    assert usage["num_ctx"] == cfg.num_ctx
+    assert usage["prompt_pct_of_ctx"] is None
 
 
 def test_chat_evidence_raises():
