@@ -1,0 +1,53 @@
+TITLE: Clonación de comportamiento basado en
+aprendizaje profundo para cruce de pasajes
+estrechos con VANT
+
+ABSTRACT: In this thesis we propose an algorithm that allows an unmanned aerial vehicle (UAV) with
+a monocular camera to be able to fly through narrow passages autonomously. Let us define a
+narrow passage or window as any opening made at a certain height of the ground in a wall
+or wall that serves to provide lighting and ventilation inside a house or building; It generally
+consists of a fixed frame. We will be based on the proposed window for the Mexican Robotics
+Tournament in its autonomous drone flight category, in which one of the missions consists in
+crossing multiple zigzag windows, so we will take the proposed measures of the window.
+This algorithm is based on behavioral cloning, which consists in training a neural network
+with the data obtained by an expert performing the task of flying through the passages with
+the UAV, so the system will try to imitate the movements. To do this, it is necessary to take
+an image as input of the environment in the one that is flying, and a prediction of the velocity
+values will be obtained as an output from the architecture of the neural network, in such a way
+that the UAV can be able to pass through the narrow passage.
+This work is intended to make a contribution to the development of smart drones that can
+perform without GPS, today we see that the drone market is growing rapidly, however there is
+an opportunity in the development of applications so that they can operate autonomously.
+Finally, the results are presented and discussed, which show that the algorithm operates
+satisfactorily, allowing a VANT to fly, identify a window and be able to fly through it.
+
+EXPERIMENTS SUMMARY: Los experimentos presentados se enfocaron en validar el método de clonación de comportamiento propuesto mediante el entrenamiento de la red neuronal convolucional FlyNet, implementada en PyTorch. El proceso de entrenamiento utilizó un conjunto de datos compuesto por más de 6,000 imágenes con sus respectivas etiquetas de velocidad y altura, dividiéndose en un 80% para entrenamiento y un 20% para validación. Para optimizar los resultados y evitar la saturación de la GPU, se configuró una tasa de aprendizaje de 0.0001, un tamaño de lote de 100 imágenes, el optimizador Adam y la función de error del error cuadrático medio (MSE), ejecutándose un total de 163 épocas. Con la finalidad de mejorar el rendimiento y favorecer la generalización, se aplicaron técnicas de aumentación de datos mediante el efecto espejo y la modificación del contraste en las imágenes. Los resultados revelaron que la función de costo disminuyó significativamente durante las primeras 80 épocas en la arquitectura original y se estabilizó de manera similar en la validación, descartando problemas de sobreajuste. Adicionalmente, se probó una variante modificada de FlyNet con tres capas completamente conectadas al final, la cual demostró una convergencia de pérdida todavía más rápida, alcanzando variaciones mínimas tras las primeras 30 épocas.
+
+Antes de la implementación física, se realizaron pruebas de simulación con datos de vuelos no vistos para verificar las predicciones de la red frente al estado actual del dron, confirmando que las salidas de velocidad resultantes eran totalmente coherentes con las imágenes de entrada evaluadas. Posteriormente, el sistema se implementó en un dron real Parrot Bebop 2 conectado vía WiFi a una computadora con ocho procesadores y 8 GB de RAM mediante el entorno ROS. La arquitectura demostró una alta eficiencia técnica al procesar de forma fluida 30 cuadros por segundo directamente en el CPU. En términos de eficacia práctica en entornos reales, el algoritmo obtuvo una tasa de éxito del 75%, consiguiendo que el VANT cruzara de manera autónoma y satisfactoria la ventana en 9 de los 12 vuelos de prueba ejecutados.
+
+CONCLUSIONS: Se presentó un enfoque para guiar a un dron que vuele a través de una ventana. El enfoque
+usa un conjunto de datos de vuelos de un piloto humano para entrenar una red neuronal con-
+volucional. Una vez que la red ha sido entrenada, es capaz de predecir el siguiente estado de tal
+forma que el dron es dirigido para pasar por la ventana. En el trabajo propuesto, la detección
+de la ventana, la estimación y la planeación son reemplazados por un solo paso de FlyNet.
+En este trabajo se muestra evidencia que la hipótesis presentada es verdadera, ya que se
+puede gobernar a un vehı́culo aéreo no tripulado desde una computadora para que pueda volar
+a través de una ventana previamente identificada mediante la predicción de los comandos de
+velocidad proporcionados por la red neuronal convolucional. La eficacia del algoritmo es de 75 %
+debido a que de 12 vuelos logró pasar en 9 ocasiones a través de la ventana
+El objetivo de esta tesis se cumple al poder caracterizar que el método propuesto efectúa
+la tarea del cruce por la ventana propuesta en el Torneo Mexicano de Robótica con un dron.
+Logrando ası́ cumplir con los objetivos particulares, cómo lo fue la conexión del dron con una
+computadora mediante el WiFi, se generó el conjunto de datos necesario para realizar el en-
+trenamiento de la CNN y se pudo realizar la implementación del enfoque en un dron real. La
+eficiencia de la red nos permite procesar 30 imágenes por segundo, el procesamiento se realiza
+haciendo uso del CPU en una computadora con ocho procesadores y 8 GB en RAM.
+Cada vez más vemos una mayor cantidad de sistemas inteligentes que aprenden una tarea
+a través del ejemplo, no sólo se trata de los drones, sino que en un futuro cercano será común
+encontrar máquinas que hagan tareas para las cuales fueron entrenadas y todo gracias al creciente
+desarrollo de sistemas que permiten procesar mayor cantidad de datos en un menor tiempo,
+además que la gran cantidad de datos que está disponible para el entrenamiento está permitiendo
+que sea esto posible, de esta forma el aprendizaje automático es la herramienta por la que las
+empresas están mostrando un gran interés. El trabajo de esta tesis influye al demostrar que
+puede aplicarse la técnica de clonación de comportamiento para imitar a un experto humano
+realizando una tarea.

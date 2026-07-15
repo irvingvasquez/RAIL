@@ -1,0 +1,34 @@
+TITLE: Sistema embebido para la supervisión inteligente de terrenos con vehı́culos aéreos no tripulados
+
+ABSTRACT: La supervisión de un terreno mediante un vehı́culo aéreo proporciona la vis-
+ta de una área de interés representada por un polı́gono a través de un sensor
+a bordo. En el presente trabajo se propone un sistema integral que se divide
+en dos componentes: planificación y cobertura de una área, reconocimiento de
+un objeto mediante redes neuronales profundas y procesamiento en un sistema
+embebido. Para el problema de cobertura de área se usó el algoritmo de rota-
+ting caliper propuesto por Vásquez. Para la clasificación y reconocimiento de
+objetos se usó la red neuronal convolucional LeNet-5 propuesta por Lecun. El
+conjunto de datos se obtuvo a partir de imágenes que contienen plantas cacta-
+ceas capturadas desde un vehı́culo aéreo no tripulado en la reserva de la biósfera
+de Tehuacán-Cuicatlán. Se realizó el acoplamiento del sistema embebido (Rasp-
+berry) al VANT para integrar el sistema.
+
+EXPERIMENTS SUMMARY: Los experimentos se estructuraron de manera independiente para cada uno de los módulos del sistema integral. En las pruebas del módulo de planificación, las trayectorias de vuelo se evaluaron inicialmente mediante el simulador JSBSim y la interfaz Qgroundcontrol, lo que permitió visualizar en tiempo real el comportamiento, los parámetros de vuelo y la estimación de tiempos de la aeronave sobre el polígono a explorar. Para la validación experimental, se realizaron vuelos reales utilizando el vehículo aéreo no tripulado (VANT) 3DR Solo en condiciones de cielo despejado, con viento de $24\text{ km/hr}$, una temperatura de $26^\circ\text{C}$ y un $21\%$ de humedad. Estas pruebas se ejecutaron sobre seis polígonos de diferentes tamaños y orientaciones, efectuando un análisis comparativo entre el algoritmo de rotating caliper propuesto por Vásquez et al. y el algoritmo de Torres et al. Se constató que, aunque al algoritmo de Vásquez et al. le toma un mayor tiempo de procesamiento en computadora para calcular la ruta, reduce de manera efectiva el costo en tiempo de vuelo simulado y real en comparación con el método de Torres et al., logrando comprobar la hipótesis de que el algoritmo de rotating caliper funciona óptimamente para minimizar el tiempo de recorrido y las vueltas en polígonos convexos. Por otra parte, las pruebas de consumo de energía de la Raspberry Pi 3b demostraron la viabilidad eléctrica del sistema embebido, registrando el descenso del voltaje y las fluctuaciones de la corriente a lo largo de un periodo de hasta 150 minutos, asegurando que el dispositivo puede operar ininterrumpidamente durante misiones de vuelo completas. Finalmente, en el módulo de percepción, las pruebas de reconocimiento de cactus se ejecutaron con un conjunto independiente de 200 imágenes que no formaron parte del entrenamiento ni de la validación. El modelo de red neuronal convolucional demostró una precisión aceptable de clasificación con un error mínimo, alcanzando niveles de exactitud de hasta $99.98\%$ en la detección de ejemplos positivos de cactus y valores superiores al $94\%$ en la identificación de elementos que no contenían cactus. Como limitantes del desarrollo experimental, se identificó la necesidad de componentes adicionales para efectuar el enlace físico entre el VANT y la Raspberry, así como de hardware complementario especializado que coadyuve al sistema embebido en las tareas de entrenamiento de la red neuronal.
+
+CONCLUSIONS: Para este trabajo se desarrolló un sistema embebido de bajo costo para monitorear gases de efecto
+invernadero y variables ambientales que funciona en tiempo cercano al real usando un vehículo aéreo
+no tripulado e Internet de las cosas. El sistema implementa e integra un filtro de Kalman para tratar el
+ruido producido por los sensores de bajo costo. El hardware integra todos los dispositivos en una sola
+plataforma. Se llevaron a cabo varios experimentos para validar el correcto funcionamiento del filtro
+y la plataforma obteniendo resultados satisfactorios. Los experimentos realizados muestran que el
+error cuadrático medio, se reduce con respecto a una estación de monitoreo ambiental de referencia.
+El filtro de Kalman reduce el ruido generado por los sensores, predice el estado siguiente en caso de
+que el sensor deje de funcionar como se puede observar en la sección 4. En cuanto al hardware se
+observó que los sensores manejan un valor considerable en base a su incertidumbre. Para acoplar el
+sistema embebido al VANT se observó que los sensores deben estar en ciertas condiciones en cuanto
+a temperatura y humedad, ya que estos factores influyen de manera considerable en su desempeño.
+De acuerdo a los resultados obtenidos se concluye lo siguiente:
+Es factible monitorear diversos gases tanto con muestreo espacial y temporal mediante el uso
+del sistema propuesto. El muestreo temporal está disponible al usuario en tiempo casi real, considerando que el tiempo
+de latencia es de 10 segundos y las variaciones en las mediciones no son abruptas. El filtrado disminuye el error cuadrático medio de los experimentos realizados, por lo tanto el
+sistema presenta mediciones más cercanas a los valores de referencia.

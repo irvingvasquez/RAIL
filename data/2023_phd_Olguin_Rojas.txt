@@ -1,0 +1,77 @@
+TITLE: Sistema mecatrónico para la clasificación y detección de
+daños en manzana (Malus domestica)
+
+ABSTRACT: En este trabajo de investigación nivel doctorado se realizó el desarrollo de un sistema mecatrónico
+para la clasificación visual y detección de daños en manzana (Malus domestica) en el espectro visible.
+Las variedades de manzanas consideradas en la investigación fueron: “Gala”, “Golden”, “Granny Smith”
+y “Red Delicious”.
+Es importante identificar que, dentro del proceso de recolección y la postcosecha de manzanas, es
+esencial llevar a cabo una clasificación precisa debido a que los frutos son evaluados de acuerdo con su
+grado de madurez, lo que a se vez determina los precios en el mercado. En la actualidad, tanto en puntos
+de venta como en empresas agroindustriales de México, la clasificación de las manzanas se realiza
+manualmente, lo que ocasiona algunas deficiencias respecto a la calidad del producto. No obstante, estos
+desafíos pueden mitigarse mediante la incorporación de sistemas de visión en sitio, equipados con
+algoritmos de aprendizaje automático ya que mejoran la clasificación y reducen dichas deficiencias. En
+esta tesis se presenta el análisis y solución de los problemas de clasificación y detección de manzanas
+para implementaciones de sistemas de visión en sitio que satisfacen restricciones explicitas en el tiempo
+de respuesta (tiempo real).
+Con el propósito de abordar la tarea de clasificación, se evaluaron diversas estructuras de redes
+neuronales convolucionales (CNN) y se optó por una arquitectura en particular capaz de distinguir entre
+manzanas sin daños y manzanas dañadas en la etapa de postcosecha. En la sección “Desarrollo del trabajo
+de tesis, propuesta de solución para el problema de clasificación”, se presenta una metodología para
+determinar la mejor arquitectura que resuelve la tarea de clasificación, se utilizó la técnica de búsqueda
+por rejilla que permitió ajustar gradualmente el espacio de búsqueda a un lote más pequeño de posibles
+combinaciones. Se llevó a cabo una comparación entre las redes neuronales convolucionales (CNN)
+LeNet5 y VGG16 en términos de su exactitud. Se realizaron diferentes configuraciones (combinaciones
+de red e hiperparámetros) para la clasificación del objeto de estudio, evaluando el rendimiento de cada
+una. Después de las pruebas, se determinó que la mejor configuración fue la utilización de LeNet5
+entrenada desde cero con el optimizador RMSProp, logrando una exactitud del 97%.
+Para resolver el problema de detección, se desarrolló un diseño de experimento en donde las
+arquitecturas: YOLOv3-Tiny, YOLOv4-Tiny y YOLOv5-s, se aplicaron como tratamientos. A la
+arquitectura de mejor desempeño se le realizaron algunas propuestas de modificación con la finalidad de
+optimizar el desempeño en hardware de bajo costo computacional. Las arquitecturas de detección tienen
+la desventaja del tamaño de la red, lo que afecta el tiempo de procesamiento necesario para detectar
+objetos. Esto requiere equipos con alta capacidad de cómputo y la necesidad de unidades GPU para la
+implementación. Por lo tanto, en este trabajo, el diseño de experimento permitió analizar, comparar y
+determinar las modificaciones y ajustes necesarios de la arquitectura de mejor desempeño para
+optimizarla y lograr implementaciones en el sistema mecatrónico para detectar daños en manzana, que
+cumpla con la restricción del tiempo real. Se encontraron tres arquitecturas optimizadas con valores altos
+de precisión y sensibilidad, cuyos promedios están ente 94 y 99% respectivamente y que permitieron la
+implementación en una tarjeta de bajo costo computacional Jeston Xavier NX a una velocidad de 37 fps.
+
+
+EXPERIMENTS SUMMARY: En la parte experimental de la investigación, se utilizó una base de datos propia de 4,800 imágenes RGB con dimensiones de 800x600 píxeles, compuesta por cuatro variedades de manzanas (Gala, Golden Delicious, Granny Smith y Red Delicious) organizadas en categorías de sanas y dañadas por causas mecánicas. Para la ejecución de los experimentos, este conjunto de datos se dividió destinando el 70% de las imágenes al entrenamiento, el 15% a la validación y el 15% restante a las pruebas de las redes neuronales convolucionales. El experimento enfocado en la tarea de clasificación se dividió en dos etapas mediante la técnica de búsqueda por rejilla. La primera etapa consistió en una búsqueda rápida de 30 épocas que permitió ajustar el espacio de búsqueda y extraer las mejores tasas de aprendizaje, las cuales fueron 1x10(-03), 1x10(-04), 1x10(-05), 1.5x10(-05) y 1x10(-06). La segunda etapa consistió en una búsqueda completa donde se evaluaron un total de 40 tratamientos que combinaban las arquitecturas LeNet5 y VGG16 con los optimizadores Adam y RMSProp bajo técnicas de entrenamiento desde cero, extracción de características y ajuste fino. Estos entrenamientos se programaron a 500 épocas en la plataforma Google Colaboratory utilizando herramientas como Python, OpenCV, TensorFlow y Keras. Al evaluar el rendimiento de los tratamientos de clasificación, las pruebas demostraron que la configuración óptima fue la red LeNet5 entrenada desde cero con el optimizador RMSProp, la cual consiguió una exactitud del 97%. Para abordar el problema de detección de daños en masa y en tiempo real, se desarrolló otro diseño de experimento utilizando como tratamientos las arquitecturas de una sola etapa YOLOv3-Tiny, YOLOv4-Tiny y YOLOv5s. Tras analizar y comparar el desempeño de estos tratamientos, se obtuvieron tres arquitecturas optimizadas que alcanzaron valores sobresalientes de rendimiento, registrando promedios de precisión y sensibilidad de entre el 94% y el 99%. Finalmente, estos resultados experimentales hicieron posible la integración de los algoritmos de detección en el sistema mecatrónico mediante una tarjeta de bajo costo computacional Jetson Xavier NX, logrando operar con éxito a una velocidad de 37 fotogramas por segundo.
+
+CONCLUSIONS: Se cumplió el objetivo de este trabajo de tesis. Se desarrolló un sistema mecatrónico
+para la clasificación visual y detección de daños en manzana (Malus domestica).
+En la etapa de clasificación, se ha demostrado que la red neuronal LeNet5, entrenada
+desde cero con el optimizador RMSProp y una tasa de aprendizaje 1x10-4, logra clasificar de
+manera precisa las manzanas sanas y dañadas de las variedades Red Delicious, Granny Smith,
+Golden Delicious y Gala, con una exactitud del 97%. Al analizar la matriz de confusión, se
+puede inferir que esta arquitectura funciona de manera efectiva al 100% para clasificar las
+categorías Gala sana, Golden dañada y Granny Smith sana. Para las cinco categorías
+restantes, el porcentaje de precisión varía entre 92 y 97%. Este hallazgo es significativo, ya
+que la norma oficial mexicana (NMX-FF-061-SCFI-2003) permite que hasta 10 % de las
+manzanas de cualquier lote no cumplan con los requisitos establecidos. Por lo tanto, con el
+fin de implementar un sistema que cumpla con la norma oficial mexicana, la arquitectura
+encontrada resulta adecuada.
+En la etapa de detección de manzanas, se llevaron a cabo experimentos utilizando
+diferentes arquitecturas e hiperparámetros. Tras analizar los resultados, se concluye que la
+arquitectura YoloV5s, con los hiperparámetros del tratamiento M11, demostró el mejor
+desempeño. Esta arquitectura logró una detección precisa de las categorías Gala sana y Red
+sana, con un 100% de acierto según la matriz de confusión. Para las seis categorías restantes
+de manzanas, los porcentajes de detección oscilaron entre el 94% y el 99% (Figura 4B).
+Además, el valor de mAP@0.5 obtenido fue de 99.76%, lo cual indica un alto grado de
+precisión en la detección. Estos resultados demuestran la efectividad de la arquitectura
+YoloV5s en la detección de manzanas, destacando su capacidad para identificar y clasificar
+de manera precisa las diferentes categorías.
+Un segundo hallazgo en esta tesis fue que las propuestas de modificación a la
+arquitectura de mejor desempeño (Yolov5s), permitieron encontrar arquitecturas optimizadas
+con una reducción en tamaño del 25.57% (arquitectura Yolo-Optima1), 32.39% de reducción
+(arquitectura Yolo-Optima2), y 82.96% de reducción (arquitectura Yolo-Optima3),
+manteniendo en estas modificaciones valores altos de precisión y sensibilidad, cuyos
+promedios están ente 94 y 99% respectivamente.
+Se comprobó que las arquitecturas optimizadas para detección de objetos se pueden
+implementar en tarjetas de hardware de bajo costo computacional, pues se alcanzó una
+velocidad de detección de 37 cuadros por segundo en el hardware2 y de 63.2 cuadros por
+segundo en el hardware1. 

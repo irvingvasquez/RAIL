@@ -1,0 +1,34 @@
+TITLE: Sistema electrónico para el monitoreo de gases de efecto invernadero utilizando
+internet de las cosas y vehı́culos aéreos no tripulados
+
+ABSTRACT: Nowadays, Earth is being affected by the greenhouse effect, which has led countries to develop
+standards to reduce the concentration of polluting gases, focusing mainly on greenhouse gases. A
+first step to improve the current situation is to track the variables involved under temporal and spa-
+tial sampling. This document presents the development of a prototype of a monitoring system that aims to collect
+the concentration of toxic gases present in the air caused by the greenhouse effect, such as carbon
+dioxide, nitrous oxide, ozone, methane and environmental variables such as temperature, pressure
+and humidity. The system has been designed to mount in an unmanned aerial vehicle to overcome spatial limi-
+tations and has also been designed to operate under the Internet of Things paradigm to overcome
+temporary limitations. In addition, the system integrates the Kalman filter algorithm to estimate the
+non-measurable measurements of the sensors. Experiments were made that show the use of the Kal-
+man filter. The Kalman filter decreases the root mean square error of the system by comparing with
+a reference sensor. The proposed system can provide the information to the end user in almost real
+time since the latency time is 10 seconds.
+
+EXPERIMENTS SUMMARY: El apartado experimental del documento se enfoca en demostrar el funcionamiento del filtro de Kalman implementado y en validar la fiabilidad de los datos recolectados por los sensores de bajo costo mediante dos escenarios principales. En el primer experimento, las mediciones obtenidas por el sistema desarrollado y las estimaciones del filtro de Kalman se contrastaron durante un periodo de 21.5 horas frente a una Estación de Monitoreo Ambiental (EMA) oficial de referencia, específicamente la del Centro de Ciencias de la Atmósfera de la UNAM. Debido a restricciones de la propia estación, el prototipo se colocó a una distancia de 539 metros y sus lecturas se ajustaron a la menor frecuencia de muestreo de la EMA, recopilando 1266 muestras para temperatura, humedad y presión, y 248 muestras para dióxido de carbono ($CO_{2}$) y metano ($CH_{4}$). Los resultados de esta comparativa, evaluados mediante el Error Cuadrático Medio (ECM), demostraron que el filtro de Kalman redujo notablemente el error en todas las variables analizadas con respecto a la señal bruta del sensor, destacando su capacidad para eliminar valores atípicos y picos de ruido, como ocurrió de forma notoria en la medición de la presión atmosférica. A pesar de existir discrepancias numéricas absolutas derivadas de la menor precisión inherente de los sensores económicos y de la diferencia de ubicación geográfica con respecto a la estación oficial, se corroboró que el algoritmo proporciona mediciones sustancialmente más fiables al calcular continuamente la media de las observaciones. En el segundo experimento, enfocado en las variables para las cuales la EMA no disponía de sensores de referencia (altitud, ozono, óxidos de nitrógeno y rayos UV), se evaluó el rendimiento del sistema completo y la disponibilidad de la microcomputadora Raspberry Pi Zero W. De manera cualitativa, los gráficos confirmaron que el filtro de Kalman suaviza eficazmente las señales crudas al actualizarlas según la distribución de errores configurada para cada dispositivo. Para la configuración matemática de los experimentos, los valores de incertidumbre del sensor ($R_t$) se establecieron a partir de las fichas técnicas de los fabricantes o de manera empírica, mientras que la incertidumbre del proceso ($Q_t$) se determinó empíricamente considerando la naturaleza aleatoria del cambio ambiental. Finalmente, las pruebas ratificaron que el tiempo promedio de retraso (latencia) en el envío y despliegue de los datos filtrados en formato JSON a la plataforma ThingsBoard es de 10 segundos, operando con una tasa de cambio de las variables de aproximadamente 5 segundos.
+
+CONCLUSIONS: Nowadays, Earth is being affected by the greenhouse effect, which has led countries to develop
+standards to reduce the concentration of polluting gases, focusing mainly on greenhouse gases. A
+first step to improve the current situation is to track the variables involved under temporal and spa-
+tial sampling.
+This document presents the development of a prototype of a monitoring system that aims to collect
+the concentration of toxic gases present in the air caused by the greenhouse effect, such as carbon
+dioxide, nitrous oxide, ozone, methane and environmental variables such as temperature, pressure
+and humidity.
+The system has been designed to mount in an unmanned aerial vehicle to overcome spatial limi-
+tations and has also been designed to operate under the Internet of Things paradigm to overcome
+temporary limitations. In addition, the system integrates the Kalman filter algorithm to estimate the
+non-measurable measurements of the sensors. Experiments were made that show the use of the Kal-
+man filter. The Kalman filter decreases the root mean square error of the system by comparing with
+a reference sensor. The proposed system can provide the information to the end user in almost real
+time since the latency time is 10 seconds.

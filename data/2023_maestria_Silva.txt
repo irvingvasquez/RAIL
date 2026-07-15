@@ -1,0 +1,62 @@
+TITLE: IMPLEMENTACIÓN DE UN ALGORITMO DE APRENDIZAJE
+MÁQUINA PARA CLASIFICAR UNA NUBE DE PUNTOS
+DE UN MODELO ARQUITECTÓNICO
+
+ABSTRACT: In this study, we proposed a point cloud classication for a culturally valuable ar-
+chitectural piece that was incomplete due to various types of damage. The case study
+focused on a point cloud from one of the capillas posas located in the Ex-Convent of
+Natividad in Tepoztlán. Given that only four well-preserved capillas posas exist in Me-
+xico, it was necessary to create a dataset with CAD models resembling a capilla posa.
+Data from the CAD models and the point cloud of the capilla posa were converted
+into 3D matrices for use in a machine learning algorithm. Furthermore, each 3D matrix
+in the dataset was labeled based on its structural condition (complete or incomplete).
+For point cloud classication, we implemented a convolutional neural network known as
+VoxNet. The dataset was divided into 270 examples for VoxNet training and 30 examples
+for validation. Finally, VoxNet was tested on the capilla posa, successfully classifying
+its structural condition
+
+EXPERIMENTS SUMMARY: A partir del documento proporcionado, se presenta el resumen completo de la sección de experimentos, correspondiente al diseño, evaluación y resultados de la red neuronal VoxNet:Para optimizar los hiperparámetros de VoxNet y lograr una clasificación correcta de las piezas (completas e incompletas), se implementó un primer diseño de experimentos utilizando el método de rejilla de búsqueda (Grid Search) bajo una validación cruzada estratificada, donde el 90% del conjunto de datos se destinó al entrenamiento y el 10% restante a la validación. En este primer ensayo se evaluaron veintisiete unidades experimentales combinando diferentes tamaños de lote (5, 10 y 25), épocas de iteración (30, 150 y 300) y tasas de aprendizaje (0.0001, 0.00001 y 0.000001), midiendo el desempeño a través de la exactitud (accuracy) y la función de pérdida de entropía cruzada binaria (loss BCE). Los mejores resultados se concentraron en las unidades que utilizaron una tasa de aprendizaje de 0.0001, logrando ajustar los pesos de forma óptima entre las 55 y 90 épocas. Sin embargo, se observó que la red alcanzó la máxima exactitud en muy pocas épocas, lo que evidenció un problema de memorización de los ejemplos estructurales en lugar de un aprendizaje profundo del estado de conservación general.  Para solucionar este inconveniente, se ejecutó un segundo diseño de experimento incrementando el banco de datos de cien a trescientos ejemplos totales (270 de entrenamiento y 30 de validación) mediante la rotación de los modelos CAD a treinta y sesenta grados, aplicando una supresión de partes distinta a las originales. En esta segunda etapa se mantuvo fija la tasa de aprendizaje en 0.0001 y se modificaron los tamaños de lote (5, 30 y 60) y las épocas (50, 100 y 150) en nueve unidades experimentales. Se detectó que a mayor tamaño de lote, la red requería más épocas para alcanzar el rendimiento máximo, y que el aumento de datos mitigo de forma leve la memorización. La primera unidad experimental de este segundo diseño obtuvo el mejor rendimiento en cuarenta épocas, aunque finalmente se optó por utilizar los pesos de la quinta unidad experimental por tomarse un mayor tiempo en asimilar la estructura de los ejemplos. En la prueba final de inferencia, se cargó el mapa de vóxeles de la capilla posa real del Ex-Convento de Natividad en Tepoztlán utilizando los pesos optimizados de ambos experimentos; en las dos situaciones la red neuronal VoxNet logró clasificar exitosamente el modelo arquitectónico como un objeto incompleto con un margen de error de apenas centésimas, destacando que el segundo diseño experimental logró mejores resultados de exactitud en una menor cantidad de épocas.
+
+CONCLUSIONS: En esta tesis se presentó la implementación de una red neuronal convolucional para
+la clasicación de una nube de puntos de un modelo arquitectónico. El proyecto se enfocó
+en trabajar con una pieza arquitectónica de un monumento histórico con piezas faltantes
+en su estructura. El modelo arquitectónico a clasicar fue una nube de puntos de una
+de las capillas posa del Ex-Convento de Natividad en Tepoztlán. La nube de puntos
+pasó por un tratamiento de datos para convertirse en un mapa de vóxeles. Por otro lado,
+se creó un pequeño conjunto de datos original de modelos CAD que se asemejan a la
+capilla posa. De manera similar a la nube de puntos, los ejemplos del conjunto de datos
+pasaron por un tratamiento de datos para transformase a mapas de vóxeles. Además,
+a cada ejemplo se le quitó una porción similar a la que le faltaba a la estructura de la
+capilla posa para hacer una clasicación de modelos completos e incompletos. Una vez
+obtenido el conjuntos de datos de mapa de vóxeles, se implementó una red neuronal
+que trabaja con modelos de tres dimensiones para el entrenamiento y validación del
+modelo. Por consiguiente, se creó un diseño de experimento para poder optimizar los
+hiperparámetros de la red neuronal. Finalmente, el mapa de vóxeles de la capilla fue
+probado en la red neurona convolucional y clasicado con exitó
+El algoritmo implementado fue VoxNet, red neuronal convolucional, con el objetivo
+de detectar nube de puntos de manera eciente y precisa. En este proyecto, VoxNet
+fue aplicada para hacer una clasicación binaria de modelos completos e incompletos
+utilizando un banco de datos con modelos similares a la capilla posa. Los ejemplos del
+conjunto de datos fueron introducidos en la red neuronal con su etiqueta correspondien-
+te para el entrenamiento de la red. Además, el conjunto de datos fue divido para el
+entrenamiento y la validación de la red neuronal en un noventa por ciento y diez por
+ciento respectivamente. Los resultados de la clasicación de VoxNet fueron analizados
+mediante 27 unidades experimentales y con las métricas de evaluación de exactitud y la
+función de perdida. En la Tabla 4.3 expuesta en el Capítulo 4, se puede denotar que en
+un porcentaje alto de las unidades experimentales la red neuronal es capaz de clasicar
+los mapas de vóxeles. Por lo tanto, VoxNet es capaz de memorizar la estructura de cada
+matriz tridimensional en relación con su etiqueta. En la prueba del modelo con el mapa
+de vóxeles de la capilla posa, la red neuronal pudo predecir la clasicación de la capilla
+posa con un mínimo margen de error.
+Con los resultados mostrados por la prueba del modelo de la red neuronal convolu-
+cional, se puede concluir que el objetivo general del proyecto fue cumplido. Sin embargo,
+el final de la tesis también abre nuevas posibilidades a futuras investigaciones. La prin-
+cipal limitación que se encontró en el trabajo fue la dicultad de trabajar en casos de
+estudio con objetos singulares como lo serían piezas arquitectónicas únicas incompletas
+con algoritmos de aprendizaje máquina. Las redes neuronales necesitan una basta can-
+tidad de datos, especícamente en este caso matrices tridimensionales para pasar por
+un entrenamiento adecuado de la red neuronal. No obstante, el problema de trabajar
+con objetos singulares es que no hay repositorios de banco de datos que tengan modelos
+similares al original. Por lo tanto, el tiempo que se le invierte en generar un conjunto
+de datos adecuado para entrenar la red neuronal es alto. Una posible vía es trabajar
+directamente con el modelo y hacer inferencias con las partes de la misma estructura.

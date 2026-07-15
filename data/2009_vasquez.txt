@@ -1,0 +1,72 @@
+TITLE: Planificador de Vistas para
+Reconstruccion Tridimensional de Objetos
+
+ABSTRACT: Un robot necesita un modelo 3D de un objeto para poder manipularlo. Debido al limitado campo de visión de los sensores y a las oclusiones propias de los objetos, es necesario capturar un conjunto de vistas para completar dicho modelo. Un problema de gran interés es cómo seleccionar estas vistas de forma óptima de acuerdo con ciertos criterios.
+En esta tesis proponemos un novedoso algoritmo para seleccionar la siguiente mejor vista (NBV, por sus siglas en inglés) en la reconstrucción tridimensional de objetos desconocidos. El algoritmo utiliza una representación volumétrica para registrar el estado de la reconstrucción. La siguiente mejor vista se selecciona de un conjunto de vistas candidatas alrededor del objeto mediante el uso de una función de utilidad y una de dos estrategias de búsqueda. La función de utilidad considera el porcentaje de vóxeles visibles en cada vista, la calidad de la reconstrucción y la distancia de navegación. Por su parte, las estrategias de búsqueda consisten en: una basada en la descomposición jerárquica del espacio de búsqueda y otra basada en un proceso de trazado de rayos multirresolución.
+El algoritmo fue evaluado en simulación con siete objetos de diferentes complejidades, mostrando buenos resultados en términos de calidad de los modelos, tiempo de cómputo y distancia de navegación. Asimismo, el algoritmo se probó con mediciones de un sensor físico (cámara estereoscópica), logrando generar con éxito el modelo tridimensional de un objeto real.
+
+EXPERIMENTS SUMMARY: El planificador de vistas se evaluó en simulación utilizando siete objetos sintéticos con diferentes complejidades geométricas —esfera, banana, pera, taza, conejo, dragón y el logo de SGI— para medir la cantidad de vistas, el tiempo de cómputo, la distancia de navegación y la calidad de los modelos obtenidos. Para estas pruebas se simuló un sistema de posicionamiento libre con cinco grados de libertad y una cámara de rango virtual con una resolución de 320x320 puntos y ángulos de apertura de 45° tanto en horizontal como en vertical, utilizando una implementación en lenguaje C con soporte de OpenGL y bibliotecas para el manejo del mapa de voxels y trazado de rayos. Las simulaciones se corrieron en una computadora AMD Turion 64 X2 de 1.9 GHz y 2 GB de RAM bajo el sistema operativo Ubuntu 8.04, configurando un mapa de 205x205x205 voxels para el ambiente, un cubo encapsulador del objeto de 55x55x55 voxels, un tamaño de voxel de 0.02 metros y una esfera de vistas de 2 metros de radio. Se compararon cuatro configuraciones de estrategias de búsqueda denominadas exhaustiva 20, exhaustiva 80, jerárquica y multiresolución. La estrategia multiresolución ofreció el mejor desempeño general al completar con éxito todos los modelos con el menor tiempo de cómputo por iteración, promediando 6.25 segundos frente a los 135.50 segundos demandados por la estrategia exhaustiva 80. En contraste, las estrategias que usaron únicamente 20 vistas candidatas dejaron modelos incompletos con voxels ocultos visibles en los objetos más complejos debido a la baja cantidad de vistas disponibles. La cantidad de vistas requeridas por el planificador resultó competitiva y similar a la de algoritmos previos de la literatura en objetos como la esfera, la taza y el logo de SGI. A través de experimentos específicos con el factor de navegación —comparando su uso con un parámetro de penalización en cero contra su omisión en uno— se demostró una reducción sustancial en la distancia recorrida por el sensor, alcanzando una disminución promedio del 13% y de hasta el 33% en cuerpos convexos, lo que optimiza el consumo energético del sistema de posicionamiento. Los efectos del cambio de resolución en el mapa de voxels también se estudiaron evaluando la reconstrucción del objeto taza bajo tamaños de voxel de 0.05, 0.03, 0.02 y 0.01 metros. Más allá de los entornos virtuales, las capacidades del planificador se validaron satisfactoriamente al ser probado con datos geométricos recolectados por un sensor físico compuesto por una cámara estereoscópica, logrando así la reconstrucción tridimensional exitosa de un objeto del mundo real correspondiente a un florero de talavera.
+
+CONCLUSIONS: Generar un modelo geométrico a partir un objeto fı́sico es un problema que
+surge en diferentes áreas de la computación, en especial en robótica. Para lle-
+var a cabo una reconstrucción no basada en un modelo es necesario hacer una
+planificación iterativa de las vistas que permitan reconstruir el objeto.
+Los trabajos existentes en planificación de vistas, en su mayorı́a, han abordado
+el problema con el objetivo de generar un modelo de gran precisión en ambientes
+controlados. De los trabajos existentes para la reconstrucción de objetos por robots
+móviles, la mayorı́a no contempla la navegación, y quienes lo hacen, requieren un
+modelo o mapa previo del objeto.
+En esta tesis se ha presentado un algoritmo de planificación de vistas pa-
+ra reconstrucción tridimensional de objetos. La planificación es hecha de forma
+iterativa hasta cumplir con el criterio de paro. Cada siguiente mejor vista es de-
+terminada a partir de un conjunto discreto de vistas que rodean al objeto.
+Las contribuciones de la tesis fueron una función de utilidad y dos estrate-
+gias de búsqueda. La función de utilidad evalúa que tan deseable es una vista
+candidata. Las estrategias de búsqueda permiten obtener soluciones en tiempos
+aceptables para la aplicación (en el experimento donde se reconstruyó un florero
+de talavera el tempo de cómputo fue de 4.57 s en promedio).
+La función de utilidad, a diferencia de trabajos anteriores en reconstrucción
+de objetos por métodos volumétricos, incorpora tres criterios que consideramos
+muy importantes en una reconstrucción: el traslape entre tomas, la calidad de las
+tomas y la distancia de navegación.
+Una estrategia de búsqueda es la estrategia de jerárquica recursiva. Dicha
+estrategia hace uso de una discretización jerárquica de la esfera de vistas. La otra
+estrategia es la estrategia multiresolución que determina la SMV a través de una
+serie de etapas, en dichas etapas se va aumentando la resolución de rayos trazados
+mientras se descartan las vistas peor evaluadas. En los experimentos la mejor
+estrategia fue la estrategia multiresolución, ya que fue capaz de reconstruir en
+tiempos aceptables todos los objetos probados.
+El planificador propuesto fue probado en dos fases. En la primera fase se
+experimentó con objetos sintéticos y un sensor simulado, obteniéndose buenos
+resultados en cuanto a la calidad del modelo, reducción de la distancia viajada
+y tiempo de cómputo. En la segunda fase se utilizaron mediciones de un sensor
+fı́sico, con lo que se logró la reconstrucción de un objeto real.
+El objetivo de desarrollar un planificador de vistas para reconstrucción tridi-
+mensional de objetos fue alcanzado y se llegó a las siguientes conclusiones:
+Nuestro planificador de vistas para reconstrucción tridimensional de objetos
+es capaz de reconstruir objetos de diferentes complejidades mientras se ten-
+gan los parámetros de cantidad de vistas candidatas y criterio de paro confi-
+gurados adecuadamente. Las vistas planificadas proveen traslape facilitando
+el registro, reducen en la mayorı́a de los casos la distancia de navegación y
+mejorar la calidad de las tomas. Además, el algoritmo de planificación es
+generalizable, requiere conocimiento a priori mı́nimo del objeto, es indepen-
+diente de la forma del objeto y es capaz de terminar de forma automática
+la reconstrucción.
+En nuestro planificador la resolución del modelo, la cantidad de vistas candi-
+datas, el criterio de paro, el traslape y el costo de navegación son parámetros
+configurables, lo que hace al planificador adaptable a diversas aplicaciones
+no sólo en robótica móvil.
+El incorporar un criterio de navegación a la función de utilidad permite
+reducir en la mayorı́a de los casos la distancia total de navegación. En el
+mejor de los casos la reducción es hasta del 33 % y en promedio es de 13 %
+respecto a cuando no se usa. Lo anterior nos permite decir que es mejor
+incluir el factor que excluirlo en la determinación de una vista, ya que es
+muy probable que la distancia de navegación se vea reducida.
+Con los experimentos realizados podemos decir que la aplicación del plani-
+ficador en robots móviles es asequible en cuanto a tiempo de ejecución. En
+dichos experimentos, el tiempo de cómputo para nuestra mejor estrategia fue
+menor que 118 segundos, aún con el uso de una resolución de 66,430,125 vo-
+xels en el mapa, considerada con alta resolución, y 320 vistas candidatas. Si
+comparamos este tiempo con la navegación y la adquisición de imágenes de
+rango podemos decir que el tiempo es adecuado (el tiempo de navegación del
+robot Markovito [Aviles-Arriaga et al, 2009] está en el orden de minutos).

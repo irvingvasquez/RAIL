@@ -1,0 +1,48 @@
+TITLE: NBV-Net: una red neuronal convolucional 3D para predecir la siguiente mejor vista.
+
+ABSTRACT: El objetivo principal de muchas tareas en robótica y visión es conocer la
+forma tridimensional de un objeto en el mundo real, aún cuando solo se le ha
+presentado una porción de éste. La esencia de estas tareas, es saber hacia donde
+se debe mover un sensor de rango montado en un robot tal que adquiera más
+información de un objeto cuya superficie se conoce parcialmente . Sin embargo,
+se convierte en un problema de grandes retos cuando se requiere de un nivel
+alto de autonomı́a, por que un robot debe decidir, por sı́ mismo, hacia donde
+moverse para que vea al objeto por completo. En esta tesis, se plantea la tarea
+de planificación de la pose del sensor para aumentar la superficie del objeto de
+interés (siguiente mejor vista) mediante técnicas de aprendizaje profundo. Es-
+pecı́ficamente, se utiliza una red neuronal convolucional que es entrenada para
+predecir la próxima pose a donde debe moverse el sensor. Se muestra que la
+cobertura de reconstrucción alcanzada es superior en comparación con un algo-
+ritmo de naturaleza similar. También se propone un algoritmo para etiquetar
+automáticamente conjuntos de datos provenientes de nubes de puntos tridimen-
+sionales; en consecuencia, la supervisión de un humano experto es eliminada.
+Hasta donde sabemos, este enfoque propuesto es de los primeros que utiliza
+aprendizaje profundo para resolver dicho problema.
+
+EXPERIMENTS SUMMARY: El conjunto de datos utilizado para la experimentación se generó mediante el Algoritmo 1, configurando un umbral de cobertura del 50% y requiriendo al menos tres puntos característicos tridimensionales para registrar dos nubes de puntos. En total, se obtuvieron 15,364 ejemplos creados a partir de 12 objetos conocidos, cada uno reconstruido desde 263 poses iniciales distribuidas de manera uniforme en una esfera. Las imágenes de rango empleadas originalmente no proporcionaban información de la parte inferior de los objetos, lo que derivó en la obtención de 14 clases para agrupar todas las siguientes mejores vistas (SMV) en lugar de las 20 esperadas de un icosaedro completo, bajo la asunción de que los objetos suelen estar posados sobre una base plana. Cada dato recolectado consistió en una tupla que integra una nube de puntos, su SMV (representada por parámetros espaciales) y una rejilla probabilística volumétrica de $32 \times 32 \times 32$ vóxeles, cuyo valor probabilístico inicial se fijó en 0.5 y se actualizó con las mediciones de las percepciones. El tiempo total requerido para el procesamiento y generación completa de este conjunto de datos fue de aproximadamente 200 horas.  Para evaluar y contrastar el desempeño de la arquitectura tridimensional propuesta, denominada NBV-Net, se entrenaron en paralelo otras dos redes: una red densa con cuatro capas ocultas completamente conectadas y la arquitectura VoxNet. El conjunto de datos se dividió en un 80% para el entrenamiento y un 20% para la validación. Todas las redes se entrenaron bajo las mismas condiciones e hiperparámetros, empleando el optimizador estocástico Adam con un coeficiente de aprendizaje de 0.001, un tamaño de lote de 200, un dropout de 0.7 y pesos inicializados mediante una distribución normal truncada con $\sigma=0.1$ y $\mu=0$. El proceso se ejecutó durante 500 épocas en una computadora equipada con una GPU NVIDIA GeForce GTX1080, requiriendo un tiempo de entrenamiento de 1.2 horas para VoxNet y 1.5 horas para NBV-Net.  Una vez finalizado el entrenamiento, se validó la efectividad de las redes mediante pruebas de reconstrucción iterativa con tres nuevos objetos (una botella, una plancha y un teléfono) que nunca fueron presentados durante la fase de aprendizaje. Cada objeto fue sometido a diez reconstrucciones partiendo de poses iniciales aleatorias que resultaron idénticas para NBV-Net y VoxNet. El proceso de prueba consistió en ingresar el volumen parcial actual del objeto a la red, la cual generó la predicción de una nueva pose para capturar información adicional; esta secuencia se repitió cíclicamente hasta alcanzar el criterio de paro, definido cuando una pose predicha se repetía y cesaba la aportación de datos nuevos al modelo. Los resultados promediados de las diez ejecuciones demostraron la superioridad de NBV-Net en la cobertura final alcanzada y el número de iteraciones aprovechadas. Específicamente, para la botella, NBV-Net logró una cobertura promedio del 93.18% en 4.1 iteraciones frente al 83.88% en 2.2 iteraciones de VoxNet; para la plancha, NBV-Net obtuvo un 80.77% en 4.5 iteraciones contra un 77.64% en 2.6 iteraciones de VoxNet; y para el teléfono, NBV-Net alcanzó un 84.07% en 3.5 iteraciones comparado con el 79.52% en 1.8 iteraciones registrado por VoxNet. Finalmente, se constató que el tiempo requerido por ambas arquitecturas para realizar la inferencia y predecir cada SMV fue de aproximadamente 1.9 segundos, logrando integrar progresivamente los vóxeles de espacio conocido y reducir las zonas desconocidas del modelo en cada iteración.  
+
+CONCLUSIONS: Se mostró un trabajo que resuelve el problema de la Siguiente-Mejor-Vista me-
+diante un enfoque de aprendizaje profundo, es decir, se ha demostrado que es
+posible que una red neuronal 3D aprenda a donde debe colocarse una cáma-
+ra tal que un objeto sea reconstruido; de modo que, la pregunta planteada en
+el problema inicial, ¿es posible que un un algoritmo de aprendizaje profundo
+pueda predecir la siguiente mejor vista para reconstruir un objeto?, ha sido res-
+pondida con evidencias positivas de la hipótesis inicial. Esto se muestra en la
+reconstrucción de tres objetos desconocidos y que no fueron observados por la
+red durante el entrenamiento. Adicionalmente:
+• Se ha determinado que el conjunto de datos debe ser un volumen repre-
+sentado por una rejilla con valores probabilı́sticos, esta forma de represen-
+tar un espacio facilita la interpretación de los espacios ocupados y libres
+además de ser eficiente en cuanto a espacio de memoria.
+• Los resultados de NBV-Net han sido comparados con otra red, llamada
+VoxNet, obteniendo un mejor desempeño al recostruir tres objetos dis-
+tintos desde poses iniciales diferentes, alcanzando un nivel superior de
+cobertura de la superficie de los objetos reconstruidos.
+Como contribuciones de este trabajo se presentan las siguientes:
+• Un algoritmo de generación de datos es necesario para un planteamien-
+to supervisado, puesto que este tipo de entrenamiento es el que brinda
+resultados confiables para poder ser comparados con datos etiquetados.
+• Una arquitectura de red neuronal, llamada NBV-Net, con la capacidad
+de extraer caracterı́sticas de los datos utilizados fue propuesta; ésta fue
+entrenada y probada para demostrar que tiene la capacidad de predecir la
+siguiente mejor vista tal que un objeto se reconstruya iterativamente.
