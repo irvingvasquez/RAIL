@@ -34,6 +34,13 @@ def _evidence(level: int = 5, regulated: bool = False, certified: bool = False) 
     )
 
 
+# Long enough and present in DESC_* strings so quote_check leaves binding caps intact.
+_BINDING_QUOTE = "we still lack access to patient data"
+_DESC_BIND = (
+    f"A validation case where {_BINDING_QUOTE} for the ICU study protocol."
+)
+
+
 def _dims(caps: list[int]) -> list[DimensionResult]:
     out = []
     for dim, cap in zip(DIMENSIONS, caps, strict=True):
@@ -43,7 +50,7 @@ def _dims(caps: list[int]) -> list[DimensionResult]:
                 name=dim.name,
                 verdict=DimensionVerdict(
                     cap=cap,
-                    evidence="quote" if cap < 9 else "",
+                    evidence=_BINDING_QUOTE if cap < 9 else "",
                     rationale="r",
                 ),
             )
@@ -77,7 +84,7 @@ def test_legal_gap_pipeline(tmp_path: Path):
             ),
         ),
     ):
-        result = classify("legal gap case", cfg)
+        result = classify(_DESC_BIND, cfg)
     assert result.final_level == 4
     assert result.deterministic_level == 4
     assert result.applied_caps == ["D4"]
@@ -117,7 +124,7 @@ def test_regulated_no_cert(tmp_path: Path):
             ),
         ),
     ):
-        result = classify("regulated", cfg)
+        result = classify(_DESC_BIND, cfg)
     assert result.final_level == 7
     assert "R9" in result.applied_caps
 
@@ -144,7 +151,7 @@ def test_chief_cannot_raise(tmp_path: Path):
             ),
         ),
     ):
-        result = classify("clamp", cfg)
+        result = classify(_DESC_BIND, cfg)
     assert result.final_level == 4
     assert "CHIEF" not in result.applied_caps
 
@@ -171,7 +178,7 @@ def test_chief_lowers_appends_chief(tmp_path: Path):
             ),
         ),
     ):
-        result = classify("lower", cfg)
+        result = classify(_DESC_BIND, cfg)
     assert result.final_level == 3
     assert "CHIEF" in result.applied_caps
 
@@ -195,7 +202,7 @@ def test_order_independence(tmp_path: Path):
             ),
         ),
     ):
-        r1 = classify("order1", cfg, write_research_log=False)
+        r1 = classify(_DESC_BIND, cfg, write_research_log=False)
 
     with (
         patch("rail.agents.run_evidence", return_value=(_evidence(8), _usage())),
@@ -211,7 +218,7 @@ def test_order_independence(tmp_path: Path):
             ),
         ),
     ):
-        r2 = classify("order2", cfg, write_research_log=False)
+        r2 = classify(_DESC_BIND, cfg, write_research_log=False)
 
     assert r1.final_level == r2.final_level == 4
     assert r1.applied_caps == r2.applied_caps

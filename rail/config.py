@@ -9,6 +9,15 @@ from typing import Literal
 
 Profile = Literal["single", "hetero"]
 
+DEFAULT_EXPERT_PROMPTS = "prompts/rail_experts_claude_v6.json"
+
+
+def _env_bool(name: str, default: bool = True) -> bool:
+    raw = os.environ.get(name)
+    if raw is None:
+        return default
+    return raw.strip().lower() not in ("0", "false", "off", "no")
+
 
 @dataclass
 class Config:
@@ -23,8 +32,9 @@ class Config:
     audit_path: Path | None = None
     research_log_path: Path = field(default_factory=lambda: Path("logs/rail_research.jsonl"))
     expert_prompts_path: Path = field(
-        default_factory=lambda: Path("prompts/rail_experts.json")
+        default_factory=lambda: Path(DEFAULT_EXPERT_PROMPTS)
     )
+    quote_check: bool = True
     web_host: str = "0.0.0.0"
     web_port: int = 8000
 
@@ -45,7 +55,7 @@ def load_config(**overrides: object) -> Config:
 
     research = os.environ.get("RAIL_RESEARCH_LOG", "logs/rail_research.jsonl")
     audit = os.environ.get("RAIL_AUDIT")
-    expert_prompts = os.environ.get("RAIL_EXPERT_PROMPTS", "prompts/rail_experts.json")
+    expert_prompts = os.environ.get("RAIL_EXPERT_PROMPTS", DEFAULT_EXPERT_PROMPTS)
 
     cfg = Config(
         host=os.environ.get("OLLAMA_HOST", os.environ.get("RAIL_OLLAMA_HOST", "http://localhost:11434")),
@@ -57,6 +67,7 @@ def load_config(**overrides: object) -> Config:
         research_log_path=Path(research),
         audit_path=Path(audit) if audit else None,
         expert_prompts_path=Path(expert_prompts),
+        quote_check=_env_bool("RAIL_QUOTE_CHECK", True),
         web_host=os.environ.get("RAIL_WEB_HOST", "0.0.0.0"),
         web_port=int(os.environ.get("RAIL_WEB_PORT", "8000")),
     )

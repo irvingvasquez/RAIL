@@ -2,6 +2,8 @@
 
 Local panel-of-experts classifier that assigns a **Unified AI Readiness Level (AIRL, 1–9)** to a natural-language description of an AI/ML work. Runs fully on [Ollama](https://ollama.com) (designed for a single RTX 4090 24 GB).
 
+**See also:** [IMPLEMENTATION.md](IMPLEMENTATION.md) (as-built architecture and modules) · [RAIL_implementation_spec.md](RAIL_implementation_spec.md) (original design spec)
+
 ## Install
 
 ```bash
@@ -45,11 +47,11 @@ rail serve --host 0.0.0.0 --port 8000
 
 Put evaluation descriptions in [`data/`](data/). Prompt templates live in [`prompts/`](prompts/):
 
-- Panel experts (Evidence, D1–D6, Chief): [`prompts/rail_experts.json`](prompts/rail_experts.json)
+- Panel experts (Evidence, D1–D6, Chief): [`prompts/rail_experts_claude_v6.json`](prompts/rail_experts_claude_v6.json) (default; older JSONs kept for ablation)
 - Baseline single-shot: [`prompts/baseline_general.txt`](prompts/baseline_general.txt)
 
 ```bash
-rail classify --file data/your_description.txt --prompts prompts/rail_experts.json
+rail classify --file data/your_description.txt
 rail-baseline -p prompts/baseline_general.txt -d data/your_description.txt
 rail batch data/descriptions.csv --text-col description --out labels.jsonl
 ```

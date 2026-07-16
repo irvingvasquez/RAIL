@@ -24,6 +24,7 @@ def run_rail_batch(
     prompts_path: Path | None = None,
     no_chief: bool = False,
     write_research_log: bool = True,
+    quote_check: bool | None = None,
 ) -> dict:
     if not data_dir.is_dir():
         raise FileNotFoundError(f"data directory not found: {data_dir}")
@@ -37,6 +38,8 @@ def run_rail_batch(
         overrides["profile"] = profile
     if prompts_path is not None:
         overrides["expert_prompts_path"] = prompts_path
+    if quote_check is not None:
+        overrides["quote_check"] = quote_check
     cfg = load_config(**overrides)
 
     if not cfg.expert_prompts_path.is_file():
@@ -89,6 +92,7 @@ def run_rail_batch(
         "seed": cfg.seed,
         "num_ctx": cfg.num_ctx,
         "no_chief": no_chief,
+        "quote_check": cfg.quote_check,
         "count": len(results),
         "error_count": len(errors),
         "results": results,
@@ -126,9 +130,14 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument(
         "--prompts",
         default=None,
-        help="Expert prompts JSON (default: prompts/rail_experts.json)",
+        help="Expert prompts JSON (default: prompts/rail_experts_claude_v6.json)",
     )
     p.add_argument("--no-chief", action="store_true", help="Stop at ℓ* (ablation)")
+    p.add_argument(
+        "--no-quote-check",
+        action="store_true",
+        help="Disable CR-1 quote-containment coercion (ablation / reproduce round-1)",
+    )
     p.add_argument(
         "--no-research-log",
         action="store_true",
@@ -146,6 +155,7 @@ def main(argv: list[str] | None = None) -> None:
             prompts_path=Path(args.prompts) if args.prompts else None,
             no_chief=args.no_chief,
             write_research_log=not args.no_research_log,
+            quote_check=False if args.no_quote_check else None,
         )
     except Exception as e:  # noqa: BLE001
         print(f"rail-batch: {e}", file=sys.stderr)

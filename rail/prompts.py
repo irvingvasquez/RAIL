@@ -1,8 +1,9 @@
 """Prompt builders for Evidence, Dimension, and Chief experts.
 
-Templates are loaded from a single JSON file (default ``prompts/rail_experts.json``)
-with keys ``evidence``, ``D1``…``D6``, and ``chief``. Each entry has ``system``
-and ``user`` strings. Supported placeholders:
+Templates are loaded from a single JSON file (default
+``prompts/rail_experts_claude_v6.json``) with keys ``evidence``, ``D1``…``D6``,
+and ``chief``. Each entry has ``system`` and ``user`` strings. Supported
+placeholders:
 
 - ``{description}`` — work description
 - ``{panel_report}`` — structured panel summary (chief user only)
@@ -15,10 +16,11 @@ import json
 from pathlib import Path
 from typing import Any
 
+from rail.config import DEFAULT_EXPERT_PROMPTS
 from rail.rulebook import DimensionSpec
 from rail.schemas import DimensionResult, EvidenceVerdict
 
-DEFAULT_EXPERT_PROMPTS_PATH = Path("prompts/rail_experts.json")
+DEFAULT_EXPERT_PROMPTS_PATH = Path(DEFAULT_EXPERT_PROMPTS)
 
 _REQUIRED_KEYS = ("evidence", "D1", "D2", "D3", "D4", "D5", "D6", "chief")
 
@@ -100,7 +102,14 @@ def _panel_report(evidence: EvidenceVerdict, dimensions: list[DimensionResult]) 
     dim_lines = []
     for d in dimensions:
         quote = d.verdict.evidence.strip() if d.verdict.evidence.strip() else "(silent)"
-        dim_lines.append(f"- {d.key} ({d.name}): cap={d.verdict.cap}, evidence={quote}")
+        v = d.verdict
+        if v.coerced and v.original_cap is not None:
+            cap_label = (
+                f"cap={v.cap} (coerced from {v.original_cap}: {v.coercion_reason})"
+            )
+        else:
+            cap_label = f"cap={v.cap}"
+        dim_lines.append(f"- {d.key} ({d.name}): {cap_label}, evidence={quote}")
     dims_block = "\n".join(dim_lines)
     return f"""Evidence Expert:
   provisional_level={evidence.provisional_level}

@@ -48,6 +48,8 @@ def _config_from_args(args: argparse.Namespace) -> Config:
         overrides["research_log_path"] = Path(args.research_log)
     if getattr(args, "prompts", None):
         overrides["expert_prompts_path"] = Path(args.prompts)
+    if getattr(args, "no_quote_check", False):
+        overrides["quote_check"] = False
     if getattr(args, "host", None) and args.command == "serve":
         overrides["web_host"] = args.host
     if getattr(args, "port", None) is not None and args.command == "serve":
@@ -104,6 +106,7 @@ def cmd_doctor(args: argparse.Namespace) -> int:
     print(f"temperature: 0 (fixed)")
     print(f"research_log: {cfg.research_log_path}")
     print(f"expert_prompts: {cfg.expert_prompts_path}")
+    print(f"quote_check: {cfg.quote_check}")
 
     try:
         import ollama
@@ -174,7 +177,12 @@ def build_parser() -> argparse.ArgumentParser:
         sp.add_argument(
             "--prompts",
             default=None,
-            help="Expert prompts JSON (default: prompts/rail_experts.json)",
+            help="Expert prompts JSON (default: prompts/rail_experts_claude_v6.json)",
+        )
+        sp.add_argument(
+            "--no-quote-check",
+            action="store_true",
+            help="Disable CR-1 quote-containment coercion (ablation / reproduce round-1)",
         )
 
     c = sub.add_parser("classify", help="Classify one description")

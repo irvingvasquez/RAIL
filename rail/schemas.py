@@ -41,6 +41,10 @@ class DimensionVerdict(BaseModel):
     cap: int
     evidence: str = ""
     rationale: str = ""
+    # Quote-containment coercion (CR-1); defaults keep old logs schema-compatible
+    coerced: bool = False
+    original_cap: int | None = None
+    coercion_reason: str = ""
 
     @field_validator("cap", mode="before")
     @classmethod

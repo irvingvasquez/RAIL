@@ -11,6 +11,7 @@ from typing import Any, Iterator
 from rail import agents
 from rail.aggregate import finalize
 from rail.config import Config
+from rail.quote_check import enforce_quote_containment
 from rail.research_log import append_research_log
 from rail.schemas import ChiefVerdict, DimensionResult, EvidenceVerdict, RailResult
 
@@ -43,6 +44,8 @@ def classify(
     started = datetime.now(timezone.utc).isoformat()
     evidence, ev_usage = agents.run_evidence(description, cfg)
     dimensions, dim_usages = agents.run_all_dimensions(description, cfg)
+    if cfg.quote_check:
+        dimensions = enforce_quote_containment(description, dimensions)
     caps = [d.verdict.cap for d in dimensions]
 
     token_calls: list[dict[str, Any]] = [{"role": "evidence", **ev_usage}, *dim_usages]
@@ -114,6 +117,7 @@ def classify(
             "started": started,
             "ended": ended,
             "expert_prompts_path": str(cfg.expert_prompts_path),
+            "quote_check": cfg.quote_check,
             "token_usage": token_calls,
         },
     )
@@ -204,6 +208,8 @@ def _classify_with_dims(
     """Classify using precomputed dimension results (hetero phase-batch)."""
     started = datetime.now(timezone.utc).isoformat()
     evidence, ev_usage = agents.run_evidence(description, cfg)
+    if cfg.quote_check:
+        dimensions = enforce_quote_containment(description, dimensions)
     caps = [d.verdict.cap for d in dimensions]
     token_calls: list[dict[str, Any]] = [
         {"role": "evidence", **ev_usage},
@@ -261,6 +267,7 @@ def _classify_with_dims(
             "started": started,
             "ended": ended,
             "phase_batched": True,
+            "quote_check": cfg.quote_check,
             "token_usage": token_calls,
         },
     )
