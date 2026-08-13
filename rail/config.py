@@ -9,7 +9,34 @@ from typing import Literal
 
 Profile = Literal["single", "hetero"]
 
-DEFAULT_EXPERT_PROMPTS = "prompts/rail_experts_claude_v6.json"
+DEFAULT_EXPERT_PROMPTS_REL = "prompts/rail_experts_claude_v6.json"
+DEFAULT_RESEARCH_LOG_REL = "logs/rail_research.jsonl"
+DEFAULT_BASELINE_PROMPT_REL = "prompts/baseline_general.txt"
+DEFAULT_BASELINE_LOG_REL = "logs/rail_baseline.jsonl"
+
+# Backward-compatible alias (relative path string; resolved via repo_root()).
+DEFAULT_EXPERT_PROMPTS = DEFAULT_EXPERT_PROMPTS_REL
+
+
+def repo_root() -> Path:
+    """Clone root: the directory that contains the ``rail`` package."""
+    return Path(__file__).resolve().parent.parent
+
+
+def default_expert_prompts_path() -> Path:
+    return repo_root() / DEFAULT_EXPERT_PROMPTS_REL
+
+
+def default_research_log_path() -> Path:
+    return repo_root() / DEFAULT_RESEARCH_LOG_REL
+
+
+def default_baseline_prompt_path() -> Path:
+    return repo_root() / DEFAULT_BASELINE_PROMPT_REL
+
+
+def default_baseline_log_path() -> Path:
+    return repo_root() / DEFAULT_BASELINE_LOG_REL
 
 
 def _env_bool(name: str, default: bool = True) -> bool:
@@ -17,6 +44,14 @@ def _env_bool(name: str, default: bool = True) -> bool:
     if raw is None:
         return default
     return raw.strip().lower() not in ("0", "false", "off", "no")
+
+
+def _env_path(name: str, default: Path) -> Path:
+    """Env override as given (absolute or CWD-relative); default is repo-rooted."""
+    raw = os.environ.get(name)
+    if raw is None or not raw.strip():
+        return default
+    return Path(raw)
 
 
 @dataclass
@@ -30,10 +65,8 @@ class Config:
     seed: int = 7
     parallel: int = 1
     audit_path: Path | None = None
-    research_log_path: Path = field(default_factory=lambda: Path("logs/rail_research.jsonl"))
-    expert_prompts_path: Path = field(
-        default_factory=lambda: Path(DEFAULT_EXPERT_PROMPTS)
-    )
+    research_log_path: Path = field(default_factory=default_research_log_path)
+    expert_prompts_path: Path = field(default_factory=default_expert_prompts_path)
     quote_check: bool = True
     web_host: str = "0.0.0.0"
     web_port: int = 8000
@@ -53,9 +86,7 @@ def load_config(**overrides: object) -> Config:
     if profile not in ("single", "hetero"):
         profile = "single"
 
-    research = os.environ.get("RAIL_RESEARCH_LOG", "logs/rail_research.jsonl")
     audit = os.environ.get("RAIL_AUDIT")
-    expert_prompts = os.environ.get("RAIL_EXPERT_PROMPTS", DEFAULT_EXPERT_PROMPTS)
 
     cfg = Config(
         host=os.environ.get("OLLAMA_HOST", os.environ.get("RAIL_OLLAMA_HOST", "http://localhost:11434")),
@@ -64,9 +95,9 @@ def load_config(**overrides: object) -> Config:
         profile=profile,  # type: ignore[arg-type]
         num_ctx=int(os.environ.get("RAIL_NUM_CTX", "8192")),
         seed=int(os.environ.get("RAIL_SEED", "7")),
-        research_log_path=Path(research),
+        research_log_path=_env_path("RAIL_RESEARCH_LOG", default_research_log_path()),
         audit_path=Path(audit) if audit else None,
-        expert_prompts_path=Path(expert_prompts),
+        expert_prompts_path=_env_path("RAIL_EXPERT_PROMPTS", default_expert_prompts_path()),
         quote_check=_env_bool("RAIL_QUOTE_CHECK", True),
         web_host=os.environ.get("RAIL_WEB_HOST", "0.0.0.0"),
         web_port=int(os.environ.get("RAIL_WEB_PORT", "8000")),

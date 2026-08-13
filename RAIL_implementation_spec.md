@@ -1,9 +1,9 @@
-# RAIL — Local Implementation Specification (Ollama / RTX 4090)
+# RAIL — Local Implementation Specification (Ollama / 24 GB GPU)
 
-**Document type:** Implementation specification for an expert engineer (or Claude Desktop / Claude Code).
-**Goal:** Implement **RAIL** (*Readiness Assessment via Independent LLM-experts*), the panel-of-experts classifier that assigns a **Unified AI Readiness Level (AIRL, 1–9)** to a natural-language description of an AI/ML work, running **fully locally** on Ollama with models that fit a single **RTX 4090 (24 GB VRAM)**.
+**Document type:** Original design specification.
+**Goal:** Specify **RAIL** (*Readiness Assessment via Independent LLM-experts*), the panel-of-experts classifier that assigns a **Unified AI Readiness Level (AIRL, 1–9)** to a natural-language description of an AI/ML work, running **fully locally** on Ollama with models that fit a single **24 GB GPU** (for example an RTX 4090).
 
-This spec is self-contained: everything needed (architecture, prompts content, JSON contracts, aggregation math, model choices, tests, acceptance criteria) is in this document.
+This spec is self-contained: architecture, prompt content, JSON contracts, aggregation math, model choices, tests, and acceptance criteria are in this document.
 
 ---
 

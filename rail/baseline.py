@@ -15,9 +15,10 @@ from typing import Any
 from pydantic import BaseModel, Field, field_validator
 
 from rail.client import chat
-from rail.config import Config, load_config
+from rail.config import Config, default_baseline_log_path, default_baseline_prompt_path, load_config
 
-DEFAULT_PROMPT_PATH = Path("prompts/baseline_general.txt")
+DEFAULT_PROMPT_PATH = default_baseline_prompt_path()
+DEFAULT_LOG_PATH = default_baseline_log_path()
 
 _FALLBACK_SYSTEM = (
     "Follow the instructions in the user message. "

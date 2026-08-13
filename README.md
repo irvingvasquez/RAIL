@@ -1,28 +1,38 @@
 # RAIL — Readiness Assessment via Independent LLM-experts
 
-Local panel-of-experts classifier that assigns a **Unified AI Readiness Level (AIRL, 1–9)** to a natural-language description of an AI/ML work. Runs fully on [Ollama](https://ollama.com) (designed for a single RTX 4090 24 GB).
+Local panel-of-experts classifier that assigns a **Unified AI Readiness Level (AIRL, 1–9)** to a natural-language description of an AI/ML work. Runs fully on [Ollama](https://ollama.com). Designed for a **24 GB GPU** (for example an RTX 4090) at Q4 with 8k context; smaller models work on less VRAM.
 
 **See also:** [IMPLEMENTATION.md](IMPLEMENTATION.md) (as-built architecture and modules) · [RAIL_implementation_spec.md](RAIL_implementation_spec.md) (original design spec)
 
 ## Install
 
 ```bash
+git clone https://github.com/irvingvasquez/RAIL.git
+cd RAIL
+
+python -m venv .venv
+source .venv/bin/activate          # Windows: .venv\Scripts\activate
+pip install -e ".[dev]"
+
 # Ollama ≥ 0.5 running locally
 ollama serve
 
-# Pull a model that fits 24 GB at Q4 with 8k context (primary recommendation)
+# Primary recommendation (~20 GB VRAM at Q4, num_ctx=8192)
 ollama pull qwen3:32b
-# Heterogeneous profile (optional smaller dimension model)
+# Optional smaller dimension model for the hetero profile
 ollama pull qwen3:14b
-
-python -m venv .venv
-source .venv/bin/activate
-pip install -e ".[dev]"
 ```
 
-Environment overrides: `RAIL_MODEL`, `RAIL_DIM_MODEL`, `RAIL_PROFILE` (`single`|`hetero`), `RAIL_SEED`, `OLLAMA_HOST`, `RAIL_RESEARCH_LOG`.
+Smaller GPU: `ollama pull qwen3:14b` and `export RAIL_MODEL=qwen3:14b`. If `ollama ps` shows CPU spill, lower `RAIL_NUM_CTX` or use a 14B/27B model. Temperature is always `0` with a fixed seed (default `7`).
 
-**VRAM:** a 32B Q4 model is ~20 GB; RAIL uses `num_ctx=8192`. If `ollama ps` shows CPU spill, lower context or use a 27B/14B fallback. Temperature is always `0` with a fixed seed (default `7`).
+Default prompt and log files resolve from the **repository root** (the clone that contains `rail/` and `prompts/`), so `rail classify` works from any working directory after install.
+
+```bash
+rail doctor
+rail classify --file data/example.txt
+```
+
+Environment overrides: `RAIL_MODEL`, `RAIL_DIM_MODEL`, `RAIL_PROFILE` (`single`|`hetero`), `RAIL_SEED`, `OLLAMA_HOST`, `RAIL_RESEARCH_LOG`, `RAIL_EXPERT_PROMPTS`.
 
 ## Profiles
 
@@ -51,11 +61,10 @@ Put evaluation descriptions in [`data/`](data/). Prompt templates live in [`prom
 - Baseline single-shot: [`prompts/baseline_general.txt`](prompts/baseline_general.txt)
 
 ```bash
-rail classify --file data/your_description.txt
-rail-baseline -p prompts/baseline_general.txt -d data/your_description.txt
+rail classify --file data/example.txt
+rail-baseline -p prompts/baseline_general.txt -d data/example.txt
 rail batch data/descriptions.csv --text-col description --out labels.jsonl
 ```
-
 
 ## Baseline (comparison method)
 
@@ -63,9 +72,9 @@ Single Ollama call. Reads a **prompt file** and a **description file**, then que
 Templates live in [`prompts/`](prompts/) — edit or add variants (e.g. `baseline_conservative.txt`).
 
 ```bash
-rail-baseline -p prompts/baseline_general.txt -d data/your_description.txt
-rail-baseline --prompt prompts/baseline_general.txt --description data/your_description.txt --json
-rail-baseline -p prompts/baseline_general.txt -d data/your_description.txt --model qwen3:32b
+rail-baseline -p prompts/baseline_general.txt -d data/example.txt
+rail-baseline --prompt prompts/baseline_general.txt --description data/example.txt --json
+rail-baseline -p prompts/baseline_general.txt -d data/example.txt --model qwen3:32b
 ```
 
 Use `{description}` inside the prompt file as a placeholder for the work text. Logs to `logs/rail_baseline.jsonl` by default (`--no-log` to skip).

@@ -9,6 +9,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from rail.baseline import (
+    DEFAULT_LOG_PATH,
     DEFAULT_PROMPT_PATH,
     append_baseline_log,
     classify_baseline,
@@ -85,7 +86,7 @@ def run_baseline_batch(
             results.append(record)
             if write_line_log:
                 append_baseline_log(
-                    line_log_path or Path("logs/rail_baseline.jsonl"),
+                    line_log_path or DEFAULT_LOG_PATH,
                     str(desc_path),
                     description,
                     verdict,

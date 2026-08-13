@@ -16,11 +16,11 @@ import json
 from pathlib import Path
 from typing import Any
 
-from rail.config import DEFAULT_EXPERT_PROMPTS
+from rail.config import default_expert_prompts_path
 from rail.rulebook import DimensionSpec
 from rail.schemas import DimensionResult, EvidenceVerdict
 
-DEFAULT_EXPERT_PROMPTS_PATH = Path(DEFAULT_EXPERT_PROMPTS)
+DEFAULT_EXPERT_PROMPTS_PATH = default_expert_prompts_path()
 
 _REQUIRED_KEYS = ("evidence", "D1", "D2", "D3", "D4", "D5", "D6", "chief")
 

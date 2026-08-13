@@ -220,9 +220,9 @@ Loaded by [`load_config()`](rail/config.py):
 | `RAIL_PROFILE` | `single` | `single` \| `hetero` |
 | `RAIL_NUM_CTX` | `8192` | Context window passed to Ollama |
 | `RAIL_SEED` | `7` | Sampling seed |
-| `RAIL_RESEARCH_LOG` | `logs/rail_research.jsonl` | Panel research JSONL |
+| `RAIL_RESEARCH_LOG` | `<repo>/logs/rail_research.jsonl` | Panel research JSONL (repo root unless overridden) |
 | `RAIL_AUDIT` | unset | Optional LLM I/O audit JSONL |
-| `RAIL_EXPERT_PROMPTS` | `prompts/rail_experts_claude_v6.json` | Panel prompts JSON |
+| `RAIL_EXPERT_PROMPTS` | `<repo>/prompts/rail_experts_claude_v6.json` | Panel prompts JSON |
 | `RAIL_QUOTE_CHECK` | `true` | CR-1 quote containment (`0`/`false`/`off`/`no` disables) |
 | `RAIL_WEB_HOST` / `RAIL_WEB_PORT` | `0.0.0.0` / `8000` | Serve bind |
 

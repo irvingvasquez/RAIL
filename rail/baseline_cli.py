@@ -8,6 +8,7 @@ import sys
 from pathlib import Path
 
 from rail.baseline import (
+    DEFAULT_LOG_PATH,
     DEFAULT_PROMPT_PATH,
     append_baseline_log,
     classify_baseline,
@@ -48,8 +49,8 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("--json", action="store_true", help="Print full JSON verdict")
     p.add_argument(
         "--log",
-        default="logs/rail_baseline.jsonl",
-        help="Append comparison log JSONL (default: logs/rail_baseline.jsonl)",
+        default=str(DEFAULT_LOG_PATH),
+        help=f"Append comparison log JSONL (default: {DEFAULT_LOG_PATH})",
     )
     p.add_argument("--no-log", action="store_true", help="Do not write comparison log")
     args = p.parse_args(argv)

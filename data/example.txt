@@ -1,0 +1,19 @@
+TITLE: Synthetic demo — lab CNN on public imagery
+
+ABSTRACT: We trained a convolutional neural network to classify land-cover types
+in publicly available satellite tiles. The pipeline runs end-to-end in a
+controlled lab environment: ingest GeoTIFF chips, train a ResNet-18, and
+report overall accuracy plus per-class F1 against a held-out split of the
+same public dataset. No operational deployment, no live sensor feed, and
+no regulated-domain data. Labels come from the dataset’s published
+annotations; we did not collect new expert labels.
+
+EXPERIMENTS SUMMARY: Training used 8k labeled chips (RGB, 256×256) from a
+public benchmark with a standard train/val/test split. We compared the
+ResNet-18 against a linear baseline on the same features. Metrics are
+overall accuracy and macro-F1 on the test split. All runs were on a single
+workstation GPU. Code is a research prototype (Python, PyTorch).
+
+CONCLUSIONS: The lab prototype classifies public satellite chips with
+application-oriented metrics in addition to standard ML scores. It is not
+a fielded system.

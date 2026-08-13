@@ -8,3 +8,10 @@ dist/
 build/
 *.jsonl
 !data/**/*.jsonl
+.env
+.env.*
+.cursor/
+.vscode/
+.DS_Store
+*.pem
+*.key

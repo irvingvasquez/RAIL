@@ -2,10 +2,10 @@
 
 from __future__ import annotations
 
-from pathlib import Path
 from unittest.mock import patch
 
 from rail.baseline import (
+    DEFAULT_PROMPT_PATH,
     BaselineVerdict,
     classify_baseline,
     compose_query,
@@ -32,7 +32,7 @@ def test_compose_without_placeholder():
 
 
 def test_default_prompt_file_exists_and_has_placeholder():
-    path = Path("prompts/baseline_general.txt")
+    path = DEFAULT_PROMPT_PATH
     assert path.is_file()
     text = load_text_file(path)
     assert "{description}" in text

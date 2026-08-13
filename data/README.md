@@ -1,12 +1,11 @@
 # Data
 
 Place work descriptions to classify here (plain text files, or CSV for `rail batch`).
-
-Examples:
+[`example.txt`](example.txt) is a short synthetic sample for first-run checks.
 
 ```bash
-rail-baseline data/example.txt
 rail classify --file data/example.txt
+rail-baseline -p prompts/baseline_general.txt -d data/example.txt
 rail batch data/descriptions.csv --text-col description --out labels.jsonl
 ```
 
