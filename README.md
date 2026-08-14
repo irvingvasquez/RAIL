@@ -1,6 +1,24 @@
 # RAIL — Readiness Assessment via Independent LLM-experts
 
-Local panel-of-experts classifier that assigns a **Unified AI Readiness Level (AIRL, 1–9)** to a natural-language description of an AI/ML work. Runs fully on [Ollama](https://ollama.com). Designed for a **24 GB GPU** (for example an RTX 4090) at Q4 with 8k context; smaller models work on less VRAM.
+RAIL is a panel-of-experts classifier that assigns a **Unified AI Readiness Level (AIRL, 1–9)** from a natural-language description of an AI/ML work. AIRL unifies heterogeneous readiness frameworks into a nine-level ordinal scale (environmental evidence ladder, dimensional caps, and assignment rules). RAIL operationalizes that scale with independent LLM experts, a deterministic minimum rule, and a chief that may confirm or lower—but never raise—the panel recommendation.
+
+For the full motivation, method, and evaluation, please see our paper:
+
+**Juan Irving Vasquez, Juan Terven, and Laura-Ivoone Garay-Jimenez.** *RAIL: An Automatic Classifier of the Artificial Intelligence Readiness Level.* arXiv:2608.13428, 2026. <https://arxiv.org/abs/2608.13428>
+
+```bibtex
+@misc{vasquez2026railautomaticclassifierartificial,
+      title={RAIL: An Automatic Classifier of the Artificial Intelligence Readiness Level},
+      author={Juan Irving Vasquez and Juan Terven and Laura-Ivoone Garay-Jimenez},
+      year={2026},
+      eprint={2608.13428},
+      archivePrefix={arXiv},
+      primaryClass={cs.AI},
+      url={https://arxiv.org/abs/2608.13428},
+}
+```
+
+This repository runs fully on [Ollama](https://ollama.com). It is designed for a **24 GB GPU** (for example an RTX 4090) at Q4 with 8k context; smaller models work on less VRAM.
 
 **See also:** [IMPLEMENTATION.md](IMPLEMENTATION.md) (as-built architecture and modules) · [RAIL_implementation_spec.md](RAIL_implementation_spec.md) (original design spec)
 
